@@ -266,6 +266,29 @@ def transformer_silver_marches():
         print("Reconstruction de silver_marches / silver_attributions (TRUNCATE + repeuplement) ...")
         connexion.execute(text("TRUNCATE TABLE silver_attributions, silver_marches"))
 
+        # Changement de format de l'uid côté source, constaté au chargement du
+        # 30/09/2026 : l'ancien fichier consolidé DECP publiait
+        # uid = acheteur_id || id_marche (un seul uid par couple — les autres
+        # lignes du couple étaient perdues), le nouveau publie
+        # uid = acheteur_id || id_marche || '_' || code_cpv (vérifié sur 100 %
+        # des 1 181 345 lignes chargées). Aucun uid commun entre les deux :
+        # sans ce filtre, 928 911 marchés présents sous les deux formats
+        # seraient comptés deux fois. Une ligne à l'ancien format est donc
+        # écartée dès qu'une ligne au nouveau format existe pour le même
+        # couple ; les anciens uid sans successeur (hors de la nouvelle
+        # fenêtre, ou retirés de la source) restent, comme tout l'historique
+        # bronze. Le format se reconnaît à l'égalité avec acheteur_id ||
+        # id_marche, jamais à la seule présence d'un "_" (48 009 anciens
+        # id_marche en contiennent un).
+        print("  Anciens uid DECP remplacés par le nouveau format (acheteur||id||'_'||cpv) ...")
+        connexion.execute(text(r"""
+            CREATE TEMP TABLE uid_decp_remplaces ON COMMIT DROP AS
+            SELECT DISTINCT COALESCE(acheteur_id, '') || COALESCE(id_marche, '') AS uid
+            FROM bronze_decp_marches
+            WHERE uid = COALESCE(acheteur_id, '') || COALESCE(id_marche, '') || '_' || COALESCE(code_cpv, '')
+        """))
+        connexion.execute(text("CREATE INDEX ON uid_decp_remplaces (uid)"))
+
         print("  silver_marches <- bronze_decp_marches (dernière version par uid) ...")
         connexion.execute(text(r"""
             INSERT INTO silver_marches (
@@ -287,8 +310,12 @@ def transformer_silver_marches():
                 NULLIF(duree_mois, '')::numeric,
                 NULLIF(duree_restante_mois, '')::numeric,
                 COALESCE(NULLIF(modification_id, '')::int, 0)
-            FROM bronze_decp_marches
+            FROM bronze_decp_marches b
             WHERE uid IS NOT NULL
+              AND NOT (
+                  uid = COALESCE(acheteur_id, '') || COALESCE(id_marche, '')
+                  AND EXISTS (SELECT 1 FROM uid_decp_remplaces r WHERE r.uid = b.uid)
+              )
             ORDER BY uid, COALESCE(NULLIF(modification_id, '')::int, 0) DESC, date_chargement DESC
         """))
 
