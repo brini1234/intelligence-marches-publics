@@ -49,6 +49,7 @@ Livrable du sujet, section 7 : *« démonstration de 10 minutes : acheteur et ob
 | Document | Contenu |
 |---|---|
 | `docs/script_demonstration_10min.md` | Déroulé minuté, commandes PowerShell et sorties réelles (rejouées le 04/11/2026), priorités de coupe, questions probables |
+| `docs/guide_encadrant.md` | Faire tester le projet à l'encadrant : commandes, sorties attendues, preuve de l'import complet sans sélection manuelle, questions probables, que faire si une commande échoue |
 | `docs/guide_demonstration.md` | Référence technique : checklist avant présentation, commandes complémentaires, filet de sécurité |
 | `docs/slides/soutenance.html` | Les 13 slides de soutenance, consultables hors ligne dans un navigateur, notes du présentateur sous chaque slide (flèches des schémas rendues par « → », icônes omises) |
 | `docs/slides/source/` | Fichiers sources du deck (`deck.json`, une page HTML par slide). La version de référence, avec mode présentation et export PowerPoint/PDF, est l'artefact Slides sur claude.ai |

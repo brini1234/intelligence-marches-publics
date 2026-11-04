@@ -10,7 +10,7 @@ Ce guide sert à préparer et rejouer la présentation en direct. Toutes les com
 
 ```bash
 cd "C:\Users\USER\Desktop\intelligence-marches-publics\intelligence-marches-publics"
-venv/Scripts/python.exe -c "import psycopg2; psycopg2.connect('postgresql://stage_user:chaima777@localhost:5432/marches_publics', connect_timeout=5); print('OK')"
+venv/Scripts/python.exe -c "import sys; sys.path.append('.'); from db.connection import get_engine; get_engine().connect().close(); print('OK')"
 ```
 
 **Si la connexion échoue** (serveur arrêté — cette installation portable n'est pas un service qui démarre seul au boot, contrairement à `brew services` sur Mac) :
