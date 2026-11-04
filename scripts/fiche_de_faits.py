@@ -1,6 +1,7 @@
 import sys
 sys.path.append(".")
 
+import statistics
 from collections import Counter
 
 from db.connection import get_engine
@@ -36,6 +37,12 @@ COUVERTURE_MAX_SI_CONCURRENT_ETRANGER = 0.33  # plafonnée à "faible", jamais m
 # décision GO/No-Go), le reste compté explicitement plutôt que tronqué
 # silencieusement (même principe que la couverture : jamais masquer un trou).
 MAX_CONCURRENTS_AFFICHES = 10
+
+# Fourchette de prix : à partir de ce nombre de marchés distincts à montant
+# publié, la fourchette affichée est la moitié centrale (1er-3e quartile)
+# plutôt que le min/max brut — cf. commentaire dans construire_fiche_de_faits.
+SEUIL_FOURCHETTE_CENTRALE = 5
+CLES_METADONNEES_PRIX = {"fourchette_prix_nb_marches", "fourchette_prix_methode"}
 
 
 def _valider(fiche: dict) -> dict:
@@ -95,6 +102,7 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
     resultat = detecter_sortant(siret_acheteur, code_cpv)
     expansions_appliquees: list[dict] = []
     historique_elargi: list[dict] = []
+    montants_elargis: dict = {}
 
     # Agent "Expansion pilotée par la couverture" (sujet, section 4 et 6, S6 :
     # scripts/agent_expansion_couverture.py) : déclenché uniquement quand la
@@ -121,6 +129,7 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
         # (jamais utilisée pour le sortant lui-même, qui reste résultat["..."]
         # du seul acheteur d'origine).
         historique_elargi = expansion.get("historique_elargi", [])
+        montants_elargis = expansion.get("montants_elargis", {})
 
     score = SCORES_COUVERTURE.get(resultat["confiance"], 0.0)
 
@@ -206,9 +215,34 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
     # renseigné) -> couverture nulle, jamais un chiffre fabriqué ni une
     # couverture non nulle sur une valeur absente (même principe que
     # couverture_expiration ci-dessus).
-    montants = [h["montant"] for h in historique if h["montant"] is not None]
-    prix_min = min(montants) if montants else None
-    prix_max = max(montants) if montants else None
+    #
+    # Correctif du 04/11/2026, deux défauts constatés en base sur le cas
+    # Cour des comptes / objet libre (CPV déduit 72500000, élargi aux
+    # acheteurs comparables) : "1 € — 200 000 000 € (n=12)".
+    # - Un montant par marché DISTINCT (uid), jamais par ligne d'attribution :
+    #   un accord-cadre à 9 titulaires comptait 9 fois, et n affichait le
+    #   nombre de marchés du seul acheteur d'origine (12) alors que la
+    #   fourchette portait sur 223 lignes élargies. n est désormais un fait
+    #   de la fiche (fourchette_prix_nb_marches), donc vérifiable par la porte.
+    # - Min/max brut inutilisable dès qu'un seul montant est aberrant (sujet,
+    #   section 3 : montants DECP "souvent égaux au plafond d'accord-cadre",
+    #   montants symboliques à 1 €). À partir de SEUIL_FOURCHETTE_CENTRALE
+    #   marchés, la fourchette est la moitié centrale des montants (1er au
+    #   3e quartile) ; en dessous, trop peu de points pour des quartiles, le
+    #   min/max reste affiché tel quel.
+    montants_par_marche = {
+        h["uid"]: h["montant"] for h in resultat["historique"] if h["montant"] is not None
+    }
+    montants_par_marche.update(montants_elargis)
+    montants = sorted(montants_par_marche.values())
+    nb_marches_prix = len(montants)
+    fourchette_centrale = nb_marches_prix >= SEUIL_FOURCHETTE_CENTRALE
+    if fourchette_centrale:
+        q1, _, q3 = statistics.quantiles(montants, n=4, method="inclusive")
+        prix_min, prix_max = float(round(q1)), float(round(q3))
+    else:
+        prix_min = min(montants) if montants else None
+        prix_max = max(montants) if montants else None
     couverture_prix = score if montants else 0.0
 
     # Couverture du fait "concurrents_observes" : dégradée si au moins un
@@ -286,13 +320,33 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
         {
             "cle": "fourchette_prix_min",
             "valeur": prix_min,
-            "provenance": "MIN(montant) sur marches de la même famille",
+            "provenance": (
+                "1er quartile des montants, un par marché distinct de la même famille"
+                if fourchette_centrale
+                else "MIN(montant), un par marché distinct de la même famille"
+            ),
             "couverture": couverture_prix,
         },
         {
             "cle": "fourchette_prix_max",
             "valeur": prix_max,
-            "provenance": "MAX(montant) sur marches de la même famille",
+            "provenance": (
+                "3e quartile des montants, un par marché distinct de la même famille"
+                if fourchette_centrale
+                else "MAX(montant), un par marché distinct de la même famille"
+            ),
+            "couverture": couverture_prix,
+        },
+        {
+            "cle": "fourchette_prix_nb_marches",
+            "valeur": nb_marches_prix,
+            "provenance": "nombre de marchés distincts à montant publié utilisés pour la fourchette",
+            "couverture": couverture_prix,
+        },
+        {
+            "cle": "fourchette_prix_methode",
+            "valeur": "moitié centrale des montants" if fourchette_centrale else "montants extrêmes",
+            "provenance": f"quartiles à partir de {SEUIL_FOURCHETTE_CENTRALE} marchés, min/max en dessous",
             "couverture": couverture_prix,
         },
         {
@@ -329,8 +383,12 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
         })
 
     # Couverture globale : moyenne des couvertures de tous les faits (honnête,
-    # pas juste le meilleur cas)
-    couverture_globale = sum(f["couverture"] for f in faits) / len(faits)
+    # pas juste le meilleur cas). Les métadonnées de la fourchette de prix
+    # (taille d'échantillon, méthode) décrivent la même section que
+    # fourchette_prix_min/max : les compter en plus donnerait trois fois le
+    # poids de la section prix dans la moyenne.
+    faits_sections = [f for f in faits if f["cle"] not in CLES_METADONNEES_PRIX]
+    couverture_globale = sum(f["couverture"] for f in faits_sections) / len(faits_sections)
 
     return _valider({
         "faits": faits,

@@ -94,3 +94,28 @@ def test_acheteurs_comparables_elargissent_reellement_concurrents_et_prix():
     # jamais influencé par les acheteurs comparables (docstring de
     # agent_expansion_couverture.py : "jamais le sortant").
     assert valeurs["titulaire_actuel"]["valeur"] == "LABSOFT"
+
+
+def test_fourchette_de_prix_compte_les_marches_distincts_et_resiste_aux_montants_aberrants():
+    # Régression du 04/11/2026 (cas réel Cour des comptes, CPV 72500000
+    # élargi aux acheteurs comparables) : "1 € — 200 000 000 € (n=12)" --
+    # min/max brut écrasé par deux montants aberrants, et n = marchés du seul
+    # acheteur d'origine alors que la fourchette portait sur des centaines
+    # de lignes d'attribution (un accord-cadre multi-titulaires comptait
+    # plusieurs fois).
+    from scripts.fiche_de_faits import SEUIL_FOURCHETTE_CENTRALE
+
+    fiche = construire_fiche_de_faits("11000028800016", "72500000")
+    valeurs = {f["cle"]: f for f in fiche["faits"]}
+    n = valeurs["fourchette_prix_nb_marches"]["valeur"]
+    prix_min = valeurs["fourchette_prix_min"]["valeur"]
+    prix_max = valeurs["fourchette_prix_max"]["valeur"]
+
+    assert n >= SEUIL_FOURCHETTE_CENTRALE
+    assert valeurs["fourchette_prix_methode"]["valeur"] == "moitié centrale des montants"
+    assert 1 < prix_min <= prix_max < 200_000_000
+
+    # Cas direct (sans élargissement) : n = marchés distincts de la famille.
+    fiche = construire_fiche_de_faits("11000028800016", "72220000")
+    valeurs = {f["cle"]: f for f in fiche["faits"]}
+    assert valeurs["fourchette_prix_nb_marches"]["valeur"] <= len(fiche["marches_support"])

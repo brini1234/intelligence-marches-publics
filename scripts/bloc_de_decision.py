@@ -52,11 +52,17 @@ def construire_bloc_de_decision(siret_acheteur: str, code_cpv: str, nom_acheteur
 
     prix_min = valeurs["fourchette_prix_min"]["valeur"]
     prix_max = valeurs["fourchette_prix_max"]["valeur"]
-    n = valeurs["nombre_marches_historique"]["valeur"]
+    # n = marchés distincts réellement utilisés pour la fourchette (fait de
+    # la fiche), pas le nombre de marchés du seul acheteur d'origine.
+    n = valeurs.get("fourchette_prix_nb_marches", valeurs["nombre_marches_historique"])["valeur"]
+    methode = valeurs.get("fourchette_prix_methode", {}).get("valeur")
     if prix_min is None or prix_max is None:
         fourchette_txt = f"non disponible (n={n}, aucun montant publié sur cette famille)"
     else:
-        fourchette_txt = f"{_montant_fr(prix_min)} € — {_montant_fr(prix_max)} € (n={n}, indicatif)"
+        methode_txt = f", {methode}" if methode else ""
+        fourchette_txt = (
+            f"{_montant_fr(prix_min)} € — {_montant_fr(prix_max)} € (n={n}{methode_txt}, indicatif)"
+        )
 
     confiance = NIVEAU_CONFIANCE_PAR_SCORE.get(valeurs["titulaire_actuel"]["couverture"], "non évaluée")
     support = fiche.get("marches_support") or []

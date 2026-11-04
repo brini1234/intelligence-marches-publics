@@ -31,11 +31,16 @@ def verbaliser(fiche: dict) -> str:
     # une prédiction du prix futur. Aucun montant publié sur la famille (ex.
     # marchés TED) -> dit explicitement, jamais un chiffre fabriqué.
     n = valeurs["nombre_marches_historique"]
+    # Taille d'échantillon de la fourchette : marchés distincts à montant
+    # publié (fait dédié de la fiche), pas le nombre de marchés de l'acheteur.
+    n_prix = valeurs.get("fourchette_prix_nb_marches", n)
+    methode = valeurs.get("fourchette_prix_methode")
     prix_min, prix_max = valeurs["fourchette_prix_min"], valeurs["fourchette_prix_max"]
     if prix_min is None or prix_max is None:
-        fourchette_txt = f"non disponible (n={n}, aucun montant publié sur cette famille)"
+        fourchette_txt = f"non disponible (n={n_prix}, aucun montant publié sur cette famille)"
     else:
-        fourchette_txt = f"{prix_min:.0f} € à {prix_max:.0f} € (n={n}, indicatif)"
+        methode_txt = f", {methode}" if methode else ""
+        fourchette_txt = f"{prix_min:.0f} € à {prix_max:.0f} € (n={n_prix}{methode_txt}, indicatif)"
 
     texte = (
         f"Titulaire actuel probable : {valeurs['titulaire_actuel']} "

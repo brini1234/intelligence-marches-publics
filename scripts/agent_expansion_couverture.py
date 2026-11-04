@@ -176,6 +176,27 @@ def _historique_acheteurs_comparables(
     ]
 
 
+def _montants_acheteurs_comparables(acheteurs_comparables: list[str], code_cpv_effectif: str, connexion) -> dict:
+    """
+    Montant de chaque marché DISTINCT des acheteurs comparables (uid ->
+    montant), pour la fourchette de prix de fiche_de_faits.py. Correctif du
+    04/11/2026 : la fourchette était calculée sur les lignes d'attribution
+    de _historique_acheteurs_comparables — un accord-cadre à 9 titulaires y
+    comptait 9 fois, et la taille d'échantillon affichée (n) ne
+    correspondait à rien de réel. Fonction séparée pour que
+    historique_elargi reste sans uid (cf. docstring ci-dessus).
+    """
+    if not acheteurs_comparables:
+        return {}
+    lignes = connexion.execute(text("""
+        SELECT m.uid, m.montant
+        FROM marches m
+        WHERE m.siret_acheteur = ANY(:acheteurs) AND m.code_cpv LIKE :prefixe
+          AND m.montant IS NOT NULL
+    """), {"acheteurs": acheteurs_comparables, "prefixe": f"{code_cpv_effectif}%"}).fetchall()
+    return {uid: float(montant) for uid, montant in lignes}
+
+
 def agent_expansion_couverture(siret_acheteur: str, code_cpv: str) -> dict:
     """
     Point d'entrée. Retourne un dict avec un champ "type" :
@@ -243,6 +264,7 @@ def agent_expansion_couverture(siret_acheteur: str, code_cpv: str) -> dict:
     # detecter_sortant()).
     acheteurs_comparables: list[str] = []
     historique_elargi: list[dict] = []
+    montants_elargis: dict = {}
     if naf_departement is not None:
         naf, departement = naf_departement
         with engine.connect() as connexion:
@@ -263,6 +285,7 @@ def agent_expansion_couverture(siret_acheteur: str, code_cpv: str) -> dict:
                         "effet": "statistiques de prix/concurrents élargies (jamais le sortant)",
                     })
             historique_elargi = _historique_acheteurs_comparables(acheteurs_comparables, cpv_effectif, connexion)
+            montants_elargis = _montants_acheteurs_comparables(acheteurs_comparables, cpv_effectif, connexion)
 
     # Axe 4 : fenêtre temporelle — structurellement un no-op ici (cf. docstring
     # du module) ; constaté et déclaré, pas simulé.
@@ -291,6 +314,7 @@ def agent_expansion_couverture(siret_acheteur: str, code_cpv: str) -> dict:
         "resultat_sortant": resultat,
         "acheteurs_comparables": acheteurs_comparables,
         "historique_elargi": historique_elargi,
+        "montants_elargis": montants_elargis,
         "expansions_appliquees": expansions,
     }
 
