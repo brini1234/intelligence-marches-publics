@@ -1,0 +1,19 @@
+<section id="pieges" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Démo 3 · les pièges du sujet</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Savoir dire « je ne sais pas »</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:30px;color:#14213D;width:1664px">
+<tr style="background:#14213D"><th style="width:34%;color:#F6F4EE;padding:18px 28px">Piège</th><th style="width:50%;color:#F6F4EE">Comportement observé</th><th style="width:16%;color:#F6F4EE">Résultat</th></tr>
+<tr style="background:#FFFFFF"><td>Acheteur sans historique</td><td>« Données insuffisantes », couverture 0 %</td><td>Réussi</td></tr>
+<tr style="background:#EFECE3"><td>Centrale d’achat (UGAP)</td><td>Limite déclarée avant tout calcul</td><td>Réussi</td></tr>
+<tr style="background:#FFFFFF"><td>CPV mal saisi</td><td>Complété par similarité (score 0,91)</td><td>Réussi</td></tr>
+<tr style="background:#EFECE3"><td>Changement de raison sociale</td><td>France Télécom → Orange, même SIREN</td><td>Réussi</td></tr>
+<tr style="background:#FFFFFF"><td>Concurrent hors France</td><td>Déclaré, couverture dégradée à 33 %</td><td>Réussi</td></tr>
+</table>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">9 · En direct : UGAP (77605646700587) et acheteur inconnu (00000000000000) · les 5 vérifiés par le harnais</p>
+<aside>Montrer en direct les deux premiers :
+py scripts\briefing.py --acheteur 77605646700587 --cpv 72000000
+py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
+« L’UGAP a des milliers de marchés sous son propre SIRET : un système naïf afficherait un faux sortant avec assurance. Ici la limite est détectée avant tout calcul. » Puis : « Pas de données, pas de réponse inventée. » Les trois autres sont couverts par le harnais d’évaluation.</aside>
+</section>

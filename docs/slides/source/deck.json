@@ -1,0 +1,19 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-11-04T23:30:00Z"},
+  "lists": "css",
+  "title": "Soutenance — Intelligence concurrentielle marchés publics",
+  "order": ["cover", "probleme", "promesse", "architecture", "pipeline", "demo1", "lecture", "demo2", "pieges", "porte", "metriques", "limites", "conclusion"],
+  "sections": {
+    "s1": {"description": "Le problème GO / No-Go et ce que le système promet", "start": "cover"},
+    "s2": {"description": "Architecture : trois principes et pipeline de données", "start": "architecture"},
+    "s3": {"description": "Démonstrations en direct : bloc de décision, texte libre, pièges, porte anti-hallucination", "start": "demo1"},
+    "s4": {"description": "Résultats mesurés, limites assumées et conclusion", "start": "metriques"}
+  },
+  "faces": {
+    "source-serif-4": {"family": "Source Serif 4", "href": "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

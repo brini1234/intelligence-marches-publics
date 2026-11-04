@@ -1,0 +1,28 @@
+<section id="porte" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F2A65A">Démo 4 · anti-hallucination</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1;color:#F6F4EE">Une porte mécanique, pas une consigne de prompt</h2>
+</div>
+<div style="display:flex;align-items:center;gap:20px">
+<div style="flex:1;background:#1F2F52;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#F6F4EE">Fiche de faits</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D2E0">JSON calculé en SQL, chaque fait avec provenance et couverture</p>
+</div>
+<x-shape kind="arrow-right" style="background:#D9822B;width:48px;height:28px"></x-shape>
+<div style="flex:1;background:#1F2F52;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#F6F4EE">Verbalisation</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D2E0">Gabarit strict ; le LLM ne voit que la fiche, sans outil ni base</p>
+</div>
+<x-shape kind="arrow-right" style="background:#D9822B;width:48px;height:28px"></x-shape>
+<div style="flex:1;background:#F6F4EE;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#14213D">Porte de vérification</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Tout nombre, nom et date doit figurer dans la fiche, sinon rejet</p>
+</div>
+</div>
+<div style="background:#0B1426;border:1px solid #2A3A5C;border-radius:16px;padding:32px 40px;display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6E9EF">[…] Sopra Steria a remporté un marché de 999 999 € le 2025-03-14.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#F2A65A">=&gt; REJETÉ · noms : Sopra, Steria · nombre : 999999 · date : 2025-03-14</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#C9D2E0">10 · En direct : py scripts\demo_porte_verification.py (le texte fidèle est accepté, l’ajout inventé rejeté)</p>
+<aside>« Un modèle de langage inventera des noms plausibles s’il n’a pas de données. La réponse n’est pas une consigne dans un prompt, c’est une porte mécanique. Je simule un LLM qui glisse une phrase inventée. » Lancer py scripts\demo_porte_verification.py. « Le texte est rejeté et régénéré — au pire, repli sur le gabarit déterministe. Publier un chiffre inventé devient structurellement impossible, pas seulement improbable. »</aside>
+</section>

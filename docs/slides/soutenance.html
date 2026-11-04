@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soutenance — Intelligence concurrentielle marchés publics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  body { margin: 0; background: #2B2F36; font-family: 'IBM Plex Sans', Arial, sans-serif; }
+  header { color: #E6E9EF; padding: 16px 24px; font-size: 15px; line-height: 1.5; }
+  .cadre { width: 100%; max-width: 1280px; margin: 24px auto 0; aspect-ratio: 16 / 9; position: relative; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+  .slide { width: 1920px; height: 1080px; transform-origin: top left; position: absolute; left: 0; top: 0; }
+  .slide section { position: relative; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }
+  .slide section * { margin: 0; box-sizing: border-box; }
+  .slide table { border-collapse: collapse; }
+  .slide td, .slide th { padding: .35em .6em; text-align: left; border-bottom: 1px solid #DED9CC; }
+  .notes { max-width: 1280px; margin: 8px auto 0; color: #E6E9EF; font-size: 15px; line-height: 1.5; }
+  .notes summary { cursor: pointer; color: #F2A65A; }
+  footer { height: 48px; }
+</style>
+</head>
+<body>
+<header>Aperçu autonome du deck de soutenance (13 slides, 1920×1080). Version de référence, avec export PowerPoint/PDF : l'artefact Slides sur claude.ai. Dans cet aperçu, les flèches des schémas sont rendues par « → » et les petites icônes sont omises. Sources éditables : <code>docs/slides/source/</code>.</header>
+<div class="cadre"><div class="slide"><section id="cover" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<div style="position:absolute;left:0;top:0;width:24px;height:1080px;background:#D9822B"></div>
+<p style="font-size:28px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#F2A65A">Soutenance de stage · Tendsai / BITS</p>
+<h1 style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1.08;color:#F6F4EE;width:1500px">Intelligence concurrentielle sur les marchés publics</h1>
+<p style="font-size:40px;line-height:1.35;color:#C9D2E0;width:1400px">Un acheteur et un objet de marché en entrée, un bloc de décision GO / No-Go sourcé en sortie</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:28px;color:#C9D2E0">Chaima Brini · France, CPV 72 (services informatiques) · Novembre 2026</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 1</summary><p>45 secondes au total avec la slide suivante. Se présenter, puis enchaîner directement sur le problème : le commercial qui doit décider GO ou No-Go.</p></details>
+<div class="cadre"><div class="slide"><section id="probleme" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Le problème</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">5 à 15 jours-homme par réponse : on candidate ou pas ?</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:32px">
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px">
+
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Qui détient le marché ?</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Le titulaire sortant et son échéance</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px">
+
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Contre qui ?</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Les concurrents déjà vus chez cet acheteur</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px">
+
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">À quel prix ?</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Les montants des marchés similaires</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px">
+
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Quels critères ?</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">La pondération prix / valeur technique</p>
+</div>
+</div>
+<p style="font-size:36px;line-height:1.4;color:#14213D;width:1500px">La force du domaine : <b>la concurrence est publiée par la loi.</b> Les concurrents sortent d’une jointure sur des identifiants officiels (SIRET), jamais de l’imagination d’un modèle de langage.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">2</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 2</summary><p>« Avant d’investir 5 à 15 jours-homme dans une réponse à un appel d’offres, un commercial doit décider GO ou No-Go. Il a besoin de savoir qui détient le marché, contre qui il joue, à quel prix, et comment l’acheteur pondère ses critères. Aujourd’hui ça se cherche à la main dans des archives publiques. Particularité : la concurrence est publiée par la loi — donc ici rien n’est inventé, tout sort d’une jointure sur des identifiants d’entreprise officiels. »</p></details>
+<div class="cadre"><div class="slide"><section id="promesse" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Ce que le système promet</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Des signaux observés, pas une vérité de marché</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:32px;color:#14213D;width:1664px">
+<tr style="background:#14213D"><th style="width:50%;color:#F6F4EE;padding:20px 28px">Formulation à éviter</th><th style="width:50%;color:#F6F4EE">Formulation affichée</th></tr>
+<tr style="background:#FFFFFF"><td>Liste exhaustive des concurrents</td><td>Concurrents observés dans les données publiques</td></tr>
+<tr style="background:#EFECE3"><td>Part de marché de X : 34 %</td><td>X apparaît dans 3 des 11 attributions retrouvées</td></tr>
+<tr style="background:#FFFFFF"><td>Prix du marché : 420 000 €</td><td>52 175 € — 66 300 € (n=11, indicatif)</td></tr>
+<tr style="background:#EFECE3"><td>Le sortant est X</td><td>Sortant probable : X, confiance élevée</td></tr>
+</table>
+<p style="font-size:32px;line-height:1.4;color:#3D4A5C;width:1500px">Sortie principale : <b>un bloc de décision de 10 lignes maximum</b>, chaque ligne avec sa couverture. Critère de réussite : décider en 30 secondes de lecture.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">3</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 3</summary><p>Le vocabulaire est imposé par le sujet (section 2). Les exemples de droite sont ceux du vrai bloc de la Cour des comptes qu’on va voir en démo. Insister : couverture affichée partout, jamais un 100 % de façade.</p></details>
+<div class="cadre"><div class="slide"><section id="architecture" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Architecture</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Trois principes</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-top:8px solid #2B5C8A;border-radius:16px;padding:48px;display:flex;flex-direction:column;gap:20px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;color:#2B5C8A;line-height:1">1</p>
+<h3 style="font-size:40px;font-weight:600;line-height:1.2">Les faits sont calculés, jamais générés</h3>
+<p style="font-size:28px;line-height:1.45;color:#3D4A5C">Tous les chiffres viennent de requêtes SQL sur PostgreSQL. Le bloc de décision n’appelle aucun LLM.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-top:8px solid #2B5C8A;border-radius:16px;padding:48px;display:flex;flex-direction:column;gap:20px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;color:#2B5C8A;line-height:1">2</p>
+<h3 style="font-size:40px;font-weight:600;line-height:1.2">Cœur déterministe, périphérie agentique</h3>
+<p style="font-size:28px;line-height:1.45;color:#3D4A5C">Trois agents seulement : expansion pilotée par la couverture, investigation d’identité, enrichissement web.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-top:8px solid #2B5C8A;border-radius:16px;padding:48px;display:flex;flex-direction:column;gap:20px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;color:#2B5C8A;line-height:1">3</p>
+<h3 style="font-size:40px;font-weight:600;line-height:1.2">La couverture, citoyenne de première classe</h3>
+<p style="font-size:28px;line-height:1.45;color:#3D4A5C">Chaque section du briefing affiche son taux de complétude, sans jamais masquer un trou.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">4</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 4</summary><p>« Un : les faits sont calculés, jamais générés. Deux : cœur déterministe, périphérie agentique — trois agents, là où la recherche est vraiment ouverte. Les requêtes du briefing (sortant, fréquences, prix) ne sont pas des agents : leur plan est connu d’avance. Trois : la couverture est un citoyen de première classe. » Les vecteurs ne servent qu’à un endroit : rapprocher des objets de marché similaires.</p></details>
+<div class="cadre"><div class="slide"><section id="pipeline" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Données</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Tout télécharger, nettoyer, filtrer à la fin</h2>
+</div>
+<div style="display:flex;align-items:center;gap:20px">
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#6B7280">Sources ouvertes</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">DECP · TED</p>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">SIRENE (73 M lignes), BOAMP en recoupement</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#6B7280">Bronze · brut</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">2,6 M lignes</p>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Tous secteurs, 3 ans, sans filtre, versionné</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#6B7280">Silver · nettoyé</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">1,15 M marchés</p>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Dédupliqués, identités résolues, toujours non filtrés</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#14213D;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#F2A65A">Gold · produit</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1;color:#F6F4EE">31 078 marchés</p>
+<p style="font-size:26px;line-height:1.4;color:#C9D2E0">Filtre CPV 72 appliqué ici, et seulement ici</p>
+</div>
+</div>
+<p style="font-size:32px;line-height:1.4;color:#3D4A5C;width:1550px">Aucune sélection manuelle à l’import : les CPV sont mal saisis à la source, filtrer avant le chargement perdrait sans trace des marchés réellement en périmètre.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">5 · Au 04/11/2026 : bronze 2 359 585 DECP + 202 929 TED · silver 1 146 879 marchés</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 5</summary><p>« DECP et TED sont chargés en entier, sans sélection manuelle — tous secteurs. Nettoyés en couche silver : dédupliqués, identités résolues contre les 73 millions de lignes SIRENE (SIRET exact, puis normalisation, puis rapprochement flou, puis agent). Le périmètre du produit — services informatiques, CPV 72 — n’est appliqué qu’à la fin, en gold. » C’est la consigne de l’encadrant : importer tout puis nettoyer.</p></details>
+<div class="cadre"><div class="slide"><section id="demo1" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F2A65A">Démo 1 · en direct</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1;color:#F6F4EE">Cour des comptes, conseil en systèmes informatiques</h2>
+</div>
+<div style="background:#0B1426;border:1px solid #2A3A5C;border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:20px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;color:#F2A65A">&gt; py scripts\briefing.py --acheteur "cour des comptes" --cpv 72220000</p>
+<div data-text style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6E9EF">
+<p>1. Acheteur : COUR DES COMPTES | Objet CPV : 72220000</p>
+<p>2. Sortant probable : GRANT THORNTON, confiance élevée (couverture: 100%)</p>
+<p>3. Échéance estimée : 2026-12-21 (dernier marché: 2026-07-21) (couverture: 100%)</p>
+<p>4. Concurrents observés : CTF CONSEIL (3/11), ERNST ET YOUNG ADVISORY (2/11), RSM FRANCE (1/11), ALTERMES (1/11), PRICEWATERHOUSECOOPERS ADVISORY (1/11) (couverture: 100%)</p>
+<p>5. Fourchette de prix : 52 175 € — 66 300 € (n=11, moitié centrale des montants, indicatif) (couverture: 100%)</p>
+<p>6. Pondération de l'acheteur : non disponible (couverture: 0%)</p>
+<p>7. Historique : 11 marché(s) similaire(s) observé(s)</p>
+<p>8. COUVERTURE GLOBALE : 89%</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#C9D2E0">6 · Sortie réelle du 04/11/2026, moins d’une seconde · libellés « attribution(s) » abrégés pour la slide</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 6</summary><p>Lancer la commande en direct (terminal), cette slide sert de filet de sécurité. « Un acheteur réel, un objet réel. » Moins d’une seconde. Générer aussi --json sortie\fiche.json --rapport sortie\rapport.md pour montrer le rapport détaillé ensuite.</p></details>
+<div class="cadre"><div class="slide"><section id="lecture" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Lire le bloc en 30 secondes</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Ce que décide le commercial</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #2B5C8A;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Sortant probable : Grant Thornton</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Confiance élevée, marché à échéance le 21/12/2026 : le moment de se positionner.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #2B5C8A;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Concurrents : CTF Conseil, EY, RSM</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">« 3 attributions sur 11 », jamais une part de marché en %.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #2B5C8A;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Prix : 52 à 66 k€ (n=11)</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Moitié centrale des montants : un plafond d’accord-cadre isolé ne fausse pas la fourchette.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #D9822B;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Pondération : non disponible</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Aucune source ouverte ne la publie : 0 % affiché, d’où 89 % de couverture globale.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">7 · Rapport détaillé : chaque fait avec sa provenance, et la liste des marchés sources (sortie\rapport.md)</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 7</summary><p>Lire comme le commercial : « Le sortant probable est Grant Thornton, son marché expire fin décembre — c’est le moment de se positionner. Concurrents à attendre : CTF Conseil, EY, RSM. Les marchés similaires se sont attribués autour de 52 à 66 k€. » Puis ouvrir sortie\rapport.md dans l’éditeur (30 s) : provenance de chaque fait, table des marchés sources.</p></details>
+<div class="cadre"><div class="slide"><section id="demo2" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Démo 2 · en direct</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1">Un objet en français, sans code CPV</h2>
+</div>
+<div style="background:#14213D;border-radius:16px;padding:28px 40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.45;color:#F2A65A">&gt; py scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"</p>
+</div>
+<div style="display:flex;align-items:stretch;gap:20px">
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">1 · Similarité</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">CPV déduit : 72500000</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Vote des 20 marchés les plus proches, affiché « indicatif »</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">2 · CPV parent</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">0 marché exact, 12 sur « 72 »</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">L’agent d’expansion remonte la nomenclature</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">3 · Comparables</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">20 acheteurs, même NAF, Paris</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Élargit prix et concurrents, jamais le sortant</p>
+</div>
+</div>
+<p style="font-size:32px;line-height:1.4;color:#14213D;width:1600px">Et il le dit : <b>confiance faible, couverture globale 33 %</b>, 17 % sur les concurrents. Il élargit pour donner du contexte, sans prétendre savoir.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">8 · ~11 s au premier lancement (chargement du modèle d’embeddings) : lancer en parlant</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 8</summary><p>La commande met environ 11 secondes : parler pendant. « Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis. C’est le seul endroit où le projet utilise des vecteurs. » Puis : « Sur ce code, la Cour des comptes n’a aucun marché : l’agent d’expansion a élargi tout seul — CPV parent, puis acheteurs comparables. Et le système le dit : confiance faible, 33 %. » Fourchette affichée : 250 000 € — 4 158 074 € (n=260).</p></details>
+<div class="cadre"><div class="slide"><section id="pieges" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Démo 3 · les pièges du sujet</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Savoir dire « je ne sais pas »</h2>
+</div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:30px;color:#14213D;width:1664px">
+<tr style="background:#14213D"><th style="width:34%;color:#F6F4EE;padding:18px 28px">Piège</th><th style="width:50%;color:#F6F4EE">Comportement observé</th><th style="width:16%;color:#F6F4EE">Résultat</th></tr>
+<tr style="background:#FFFFFF"><td>Acheteur sans historique</td><td>« Données insuffisantes », couverture 0 %</td><td>Réussi</td></tr>
+<tr style="background:#EFECE3"><td>Centrale d’achat (UGAP)</td><td>Limite déclarée avant tout calcul</td><td>Réussi</td></tr>
+<tr style="background:#FFFFFF"><td>CPV mal saisi</td><td>Complété par similarité (score 0,91)</td><td>Réussi</td></tr>
+<tr style="background:#EFECE3"><td>Changement de raison sociale</td><td>France Télécom → Orange, même SIREN</td><td>Réussi</td></tr>
+<tr style="background:#FFFFFF"><td>Concurrent hors France</td><td>Déclaré, couverture dégradée à 33 %</td><td>Réussi</td></tr>
+</table>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">9 · En direct : UGAP (77605646700587) et acheteur inconnu (00000000000000) · les 5 vérifiés par le harnais</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 9</summary><p>Montrer en direct les deux premiers :<br>py scripts\briefing.py --acheteur 77605646700587 --cpv 72000000<br>py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000<br>« L’UGAP a des milliers de marchés sous son propre SIRET : un système naïf afficherait un faux sortant avec assurance. Ici la limite est détectée avant tout calcul. » Puis : « Pas de données, pas de réponse inventée. » Les trois autres sont couverts par le harnais d’évaluation.</p></details>
+<div class="cadre"><div class="slide"><section id="porte" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#F2A65A">Démo 4 · anti-hallucination</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1;color:#F6F4EE">Une porte mécanique, pas une consigne de prompt</h2>
+</div>
+<div style="display:flex;align-items:center;gap:20px">
+<div style="flex:1;background:#1F2F52;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#F6F4EE">Fiche de faits</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D2E0">JSON calculé en SQL, chaque fait avec provenance et couverture</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#1F2F52;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#F6F4EE">Verbalisation</h3>
+<p style="font-size:26px;line-height:1.4;color:#C9D2E0">Gabarit strict ; le LLM ne voit que la fiche, sans outil ni base</p>
+</div>
+<div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
+<div style="flex:1;background:#F6F4EE;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<h3 style="font-size:32px;font-weight:600;color:#14213D">Porte de vérification</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Tout nombre, nom et date doit figurer dans la fiche, sinon rejet</p>
+</div>
+</div>
+<div style="background:#0B1426;border:1px solid #2A3A5C;border-radius:16px;padding:32px 40px;display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6E9EF">[…] Sopra Steria a remporté un marché de 999 999 € le 2025-03-14.</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#F2A65A">=&gt; REJETÉ · noms : Sopra, Steria · nombre : 999999 · date : 2025-03-14</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#C9D2E0">10 · En direct : py scripts\demo_porte_verification.py (le texte fidèle est accepté, l’ajout inventé rejeté)</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 10</summary><p>« Un modèle de langage inventera des noms plausibles s’il n’a pas de données. La réponse n’est pas une consigne dans un prompt, c’est une porte mécanique. Je simule un LLM qui glisse une phrase inventée. » Lancer py scripts\demo_porte_verification.py. « Le texte est rejeté et régénéré — au pire, repli sur le gabarit déterministe. Publier un chiffre inventé devient structurellement impossible, pas seulement improbable. »</p></details>
+<div class="cadre"><div class="slide"><section id="metriques" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Résultats mesurés · sujet, section 8</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Les six métriques du sujet</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">100 %</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Affirmations sourcées</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Par construction : chaque fait porte sa provenance</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">0 %</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Hallucination</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Garanti par la porte de vérification</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">92 %</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Résolution d’identité</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">36/39 cas annotés, cible > 90 % atteinte</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">6/6</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Détection du sortant</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Sur cas connus, 1 cas indécidable exclu</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">89 %</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Couverture, cas riche</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Affichée par section, 0 % sur les pièges</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">0,00 €</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">Coût par briefing</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Latence médiane 68 à 383 ms</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">11 · Mesuré le 04/11/2026 · 97 tests automatisés au vert · harnais d’évaluation 11/11 · contrôle SIRENE 8/8</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 11</summary><p>Lancer py scripts\harnais_evaluation.py (environ 2 secondes, termine par 11/11). Puis citer les six métriques. Résolution d’identité : 100 % hors homonymes stricts. Latence : 68 ms cas riche, 383 ms cas pauvre qui déclenche l’agent d’expansion. Coût nul car le bloc de décision n’appelle aucun LLM.</p></details>
+<div class="cadre"><div class="slide"><section id="limites" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Limites assumées</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:72px;font-weight:600;line-height:1.1">Documentées, pas découvertes en soutenance</h2>
+</div>
+<div style="display:flex;flex-direction:column;gap:24px">
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #D9822B;border-radius:12px;padding:26px 40px;display:flex;flex-direction:column;gap:6px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Pappers / Infogreffe non connecté</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Santé financière : API payante, aucune clé configurée. Une source sur six.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #D9822B;border-radius:12px;padding:26px 40px;display:flex;flex-direction:column;gap:6px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Pondération de l’acheteur</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">Publiée par aucune source ouverte : affichée « non disponible », couverture 0 %.</p>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DED9CC;border-left:8px solid #D9822B;border-radius:12px;padding:26px 40px;display:flex;flex-direction:column;gap:6px">
+<h3 style="font-size:36px;font-weight:600;line-height:1.2">Homonymes stricts</h3>
+<p style="font-size:28px;line-height:1.4;color:#3D4A5C">112 entreprises françaises s’appellent « SMILE » : le système signale le doute au lieu de choisir.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">12 · Montants DECP souvent égaux au plafond d’accord-cadre : fourchettes toujours « indicatives »</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 12</summary><p>« Les limites sont documentées, pas découvertes en soutenance. » Citer les trois. Si question sur les filiales : non modélisées, aucun jeu de données de structure de groupe chargé — limite assumée plutôt qu’une heuristique non fiable.</p></details>
+<div class="cadre"><div class="slide"><section id="conclusion" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:48px">
+<div style="position:absolute;left:0;top:0;width:24px;height:1080px;background:#D9822B"></div>
+<p style="font-size:28px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#F2A65A">En résumé</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:80px;font-weight:600;line-height:1.12;color:#F6F4EE;width:1550px">Un acheteur et un objet en entrée, un bloc de décision de 8 lignes en moins d’une seconde</h2>
+<p style="font-size:40px;line-height:1.4;color:#C9D2E0;width:1450px">Chaque chiffre traçable jusqu’à sa source, et un système qui sait dire « je ne sais pas ».</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:28px;color:#C9D2E0">Merci · Questions</p>
+
+</section>
+</div></div>
+<details class="notes"><summary>Notes du présentateur — slide 13</summary><p>Conclure en 30 secondes, puis ouvrir les questions. Réponses prêtes dans docs\script_demonstration_10min.md (section « Questions probables ») : pourquoi pas de recherche sémantique partout, d’où viennent les concurrents, sélection manuelle des données, filiales, fourchette de prix, panne réseau.</p></details>
+<footer></footer>
+<script>
+  function ajuster() {
+    document.querySelectorAll('.cadre').forEach(function (c) {
+      c.querySelector('.slide').style.transform = 'scale(' + (c.clientWidth / 1920) + ')';
+    });
+  }
+  window.addEventListener('resize', ajuster);
+  ajuster();
+</script>
+</body>
+</html>

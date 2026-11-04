@@ -1,0 +1,31 @@
+<section id="demo2" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Démo 2 · en direct</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1">Un objet en français, sans code CPV</h2>
+</div>
+<div style="background:#14213D;border-radius:16px;padding:28px 40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.45;color:#F2A65A">&gt; py scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"</p>
+</div>
+<div style="display:flex;align-items:stretch;gap:20px">
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">1 · Similarité</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">CPV déduit : 72500000</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Vote des 20 marchés les plus proches, affiché « indicatif »</p>
+</div>
+<x-shape kind="arrow-right" style="background:#D9822B;width:48px;height:28px;align-self:center"></x-shape>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">2 · CPV parent</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">0 marché exact, 12 sur « 72 »</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">L’agent d’expansion remonte la nomenclature</p>
+</div>
+<x-shape kind="arrow-right" style="background:#D9822B;width:48px;height:28px;align-self:center"></x-shape>
+<div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#2B5C8A">3 · Comparables</p>
+<h3 style="font-size:32px;font-weight:600;line-height:1.25">20 acheteurs, même NAF, Paris</h3>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Élargit prix et concurrents, jamais le sortant</p>
+</div>
+</div>
+<p style="font-size:32px;line-height:1.4;color:#14213D;width:1600px">Et il le dit : <b>confiance faible, couverture globale 33 %</b>, 17 % sur les concurrents. Il élargit pour donner du contexte, sans prétendre savoir.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">8 · ~11 s au premier lancement (chargement du modèle d’embeddings) : lancer en parlant</p>
+<aside>La commande met environ 11 secondes : parler pendant. « Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis. C’est le seul endroit où le projet utilise des vecteurs. » Puis : « Sur ce code, la Cour des comptes n’a aucun marché : l’agent d’expansion a élargi tout seul — CPV parent, puis acheteurs comparables. Et le système le dit : confiance faible, 33 %. » Fourchette affichée : 250 000 € — 4 158 074 € (n=260).</aside>
+</section>

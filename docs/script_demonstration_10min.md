@@ -4,6 +4,8 @@
 
 Déroulé minuté pour la soutenance. **Toutes les commandes et sorties ci-dessous ont été rejouées le 04/11/2026** sur le PC Windows, contre la base reconstruite ce jour-là (rapport de stage, section 23) — ce sont des sorties réelles, pas des exemples reconstruits. Le guide `docs/guide_demonstration.md` reste la référence technique (Q&A, commandes complémentaires) ; ce document-ci est le script à suivre minute par minute.
 
+**Slides** : `docs/slides/soutenance.html` (aperçu autonome, notes du présentateur sous chaque slide ; sources éditables dans `docs/slides/source/`). La version de référence, exportable en PowerPoint/PDF, est l'artefact Slides sur claude.ai.
+
 **Fil conducteur** : un commercial arrive avec *un acheteur et un objet de marché* ; en moins d'une seconde il obtient un bloc de décision de 8 lignes, sourcé, qui dit aussi ce qu'il ne sait pas.
 
 ---
