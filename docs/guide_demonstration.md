@@ -24,7 +24,7 @@ Cette opération ne touche à aucune donnée ; en cas d'arrêt non propre préc�
 ```bash
 # 2. Suite de tests complète (~1 min)
 pytest tests/ -q
-# attendu (30/09/2026) : 96 passed, 4 skipped (100 collectés) — 2 skipped
+# attendu (04/11/2026) : 97 passed, 4 skipped (101 collectés) — 2 skipped
 # dépendent d'une vraie réponse de DuckDuckGo, niveau 5 de résolution
 # d'identité — aléa réseau, pas un échec (peut repasser "85 passed, 3
 # skipped" selon la réponse de DuckDuckGo au moment de l'exécution) ;

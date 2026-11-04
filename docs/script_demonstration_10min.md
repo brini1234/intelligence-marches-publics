@@ -4,7 +4,7 @@ Déroulé minuté pour la soutenance. Toutes les commandes et sorties ci-dessous
 
 **Objectif du sujet (section 7)** : *« démonstration de 10 minutes : acheteur et objet de marché vers un bloc de décision source »*. Deux moments de démo live, un fil conducteur : partir d'un acheteur et d'un objet de marché, arriver à un bloc de décision, montrer qu'il est sourcé et honnête sur ce qu'il ne sait pas.
 
-**Avant de commencer** : dérouler la checklist de `docs/guide_demonstration.md` (PostgreSQL up, `pytest tests/ -q` → 96 passed, 4 skipped (100 collectés), `harnais_evaluation.py` → 11/11). Terminal déjà ouvert dans le dépôt, `venv` déjà activé.
+**Avant de commencer** : dérouler la checklist de `docs/guide_demonstration.md` (PostgreSQL up, `pytest tests/ -q` → 97 passed, 4 skipped (101 collectés), `harnais_evaluation.py` → 11/11). Terminal déjà ouvert dans le dépôt, `venv` déjà activé.
 
 ---
 
@@ -117,7 +117,7 @@ Sortie : `{'siret': '38012986648625', 'siren': '380129866', 'methode': 'investig
 
 **À dire, sans montrer de terminal (gain de temps)** — citer de mémoire ou depuis une slide, vérifiés le 31/08/2026, revérifiés le 02/09/2026 (`docs/rapport_de_stage.md`, section 17) et le 16-17/09/2026 (section 20, après reconstruction complète du pipeline sur la nouvelle machine) :
 
-- Suite de tests : **96 passed, 4 skipped** (100 collectés ; 2 `skipped` dépendent d'une vraie réponse de DuckDuckGo, niveau 5/agent web — aléa réseau, pas un échec ; 2 `skipped` nécessitent une clé Anthropic absente par défaut)
+- Suite de tests : **97 passed, 4 skipped** (101 collectés ; 2 `skipped` dépendent d'une vraie réponse de DuckDuckGo, niveau 5/agent web — aléa réseau, pas un échec ; 2 `skipped` nécessitent une clé Anthropic absente par défaut)
 - Harnais d'évaluation (5 pièges du sujet + 6 contrôles structurels) : **11/11**
 - Précision de résolution d'identité : **92% global / 100% hors homonymie** — **cible sujet (>90%) atteinte**
 - Précision de détection du sortant : **6/6 (100%)** sur cas connus

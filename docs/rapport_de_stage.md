@@ -164,7 +164,7 @@ Ce mécanisme se propage dans `fiche_de_faits.py`, qui dégrade explicitement la
 | Couverture jamais présentée comme 100% trompeur | — | **PASS** | `python scripts/harnais_evaluation.py` |
 | Bloc de décision ≤ 10 lignes | ≤ 10 lignes | **PASS** — 8 lignes sur le cas testé | `python scripts/harnais_evaluation.py` |
 | Cohérence référentiel SIRENE (stock, enrichissement, orphelins) | 8 contrôles | **8/8** | `python scripts/verification_finale_sirene.py` |
-| Suite de tests | — | **96 passed, 4 skipped** (cf. section 22 — 2 des 4 `skipped` dépendent d'une vraie réponse de DuckDuckGo, aléa réseau documenté, jamais un échec de logique ; les 2 autres nécessitent `ANTHROPIC_API_KEY`, absente par défaut) | `pytest tests/` |
+| Suite de tests | — | **97 passed, 4 skipped** au 04/11/2026 (96 au 30/09, cf. sections 22 et 23 — 2 des 4 `skipped` dépendent d'une vraie réponse de DuckDuckGo, aléa réseau documenté, jamais un échec de logique ; les 2 autres nécessitent `ANTHROPIC_API_KEY`, absente par défaut) | `pytest tests/` |
 | Précision de détection du sortant, sur cas connus | mesurée | **6/6 (100%)** sur le SIREN du sortant, 1 cas exclu car structurellement indécidable (documenté), 7/7 sur la concordance du niveau de confiance — depuis le 19/08/2026, cf. section 12 | `python scripts/mesurer_precision_sortant.py` |
 | Coût et latence par briefing | mesurés | **0,00 EUR par construction** (aucune passerelle LLM, aucun appel réseau dans le chemin de génération — cf. note ci-dessous) ; latence médiane 63-303 ms selon le cas (~63-97 ms cas riche/ambigu/sans données, ~303 ms cas pauvre qui déclenche réellement l'agent d'expansion) — hausse attendue depuis le 19-20/08/2026 (cf. sections 12-13), volume de données nettement supérieur depuis l'import complet réellement abouti (cf. section 20) | `python scripts/mesurer_cout_latence_briefing.py` |
 
@@ -217,6 +217,7 @@ Les chiffres cités dans ce rapport (sections 4 à 6) ont fait l'objet, le jour 
 
 - Volumétrie des 11 tables du README (bronze/silver/gold + stock SIRENE) requêtée directement (`SELECT COUNT(*)`) : les 11 valeurs correspondent exactement au tableau README « Volumétrie et couverture », y compris `marches` avec titulaire relié (24 745/26 830, 92,2%) et le nombre d'entreprises `ETRANGER` (5).
 - `connectors/` ne contient que `decp.py`, `sirene.py`, `ted.py` ; recherche de « boamp », « pappers », « infogreffe » sur `connectors/` et `scripts/` : **aucune occurrence** — confirme l'absence réelle de ces deux sources (section 2, section 8), pas un oubli de documentation.
+  *Mise à jour du 04/11/2026 : constat périmé pour BOAMP — `connectors/boamp.py` existe depuis (recoupement et détection uniquement, BOAMP ne publie aucun SIRET ; testé contre l'API réelle, cf. section 23). Pappers/Infogreffe reste non connecté (API payante, aucune clé configurée).*
 - `requirements.txt` et recherche de « openai », « anthropic », « langchain » dans `scripts/` : **aucune dépendance ni appel** à une passerelle LLM externe — confirme les sections 2 et 8.
 - `fiche_de_faits.py:165` : le fait `ponderation_acheteur` existe bien dans le code, jamais alimenté par une valeur réelle — confirme la section 8.
 
@@ -426,6 +427,7 @@ Cette section documente une vérification totale du dépôt, demandée explicite
 **Écarts réels restants, confirmés inchangés par cette passe** (aucun n'est un oubli, tous documentés depuis les sections précédentes) :
 - **Pydantic/JSON Schema non utilisés** (sujet, section 9) — reconfirmé par `grep` sur `requirements.txt` et l'ensemble de `scripts/`/`connectors/` le 31/08/2026 : toujours aucune occurrence.
 - **BOAMP et Pappers/Infogreffe non connectés** (sujet, section 3) — reconfirmé par `grep` sur `connectors/` : toujours seulement `decp.py`, `sirene.py`, `ted.py`, `web_ouvert.py`.
+- *Mise à jour du 04/11/2026 : deux de ces écarts sont depuis levés — Pydantic/JSON Schema sont utilisés (`scripts/schemas.py`, `schema/fiche_de_faits.schema.json`, `schema/bloc_de_decision.schema.json`, validation systématique de chaque fiche et de chaque bloc) et BOAMP est connecté (`connectors/boamp.py`, recoupement seul). Restent : Pappers/Infogreffe (API payante) et la pondération acheteur (aucune source ne la publie).*
 - **Pondération acheteur** — toujours `"non disponible"` par construction, aucune source connectée ne la publie.
 - Ces trois écarts demandent soit une nouvelle source de données (BOAMP, Pappers, RC/CCTP), soit une refonte structurelle des sorties (Pydantic) — un travail de nature différente d'une vérification/correction, hors périmètre de cette passe.
 
@@ -627,6 +629,33 @@ Relecture section par section du sujet contre le code, puis ré-exécution sur l
 **Non vérifié** : la verbalisation par un vrai appel LLM (`ANTHROPIC_API_KEY` absente du `.env` au moment de l'audit) ; la reconstruction de silver (`TRUNCATE` + repeuplement de 2,1 M de lignes, en une transaction) n'a pas été relancée faute d'autorisation dans la session d'audit ; le rechargement bronze n'a pas été relancé non plus : depuis le Parquet DECP en cache (03/08/2026), il n'ajouterait qu'une copie des mêmes lignes à une table append-only — une mise à jour réelle suppose de retélécharger les sources, décision de mise à jour des données plutôt que de vérification.
 
 **Constat de périmètre** : la fenêtre « 3 ans » s'applique à la date de *publication* (première publication en gold : 03/08/2023), pas à la date de notification. 5 946 des 27 299 marchés gold (22 %) ont été notifiés avant cette date — marchés pluriannuels ou publiés tardivement, dont 31 seulement avant 2020 (le plus ancien : 28/11/2016). L'historique réellement couvert par les notifications est donc plutôt de 3 à 6 ans, cohérent avec les « 3 à 5 ans » du sujet ; documenté ici plutôt que filtré, puisque ces marchés alimentent légitimement les chaînes de renouvellement.
+
+## 23. Migration Mac → PC Windows et vérification totale du 04/11/2026
+
+**Contexte.** Le projet a été déplacé d'un MacBook vers un PC Windows 11 (MSI). Environnement réinstallé : Python 3.11.9 (venv recréé, l'ancien venv macOS étant inutilisable), PostgreSQL 16.15 en mode portable (`%USERPROFILE%\pgsql16` — l'installeur officiel exige une élévation UAC), pgvector 0.8.6 depuis un binaire précompilé, pg_trgm 1.6. Le dump de sauvegarde était tronqué dès sa création sur les deux tables du stock SIRENE : celles-ci ont été rechargées depuis les fichiers officiels INSEE (29 803 585 unités légales, 43 700 154 établissements — chiffres identiques à ceux du Mac).
+
+**1. Silver jamais reconstruit après le chargement bronze du 30/09.** Le chargement DECP du 30/09/2026 publie un nouveau format d'uid (`acheteur||id||'_'||cpv`, correctif `0dcd124`), mais le rebuild silver lancé ce jour-là s'est interrompu après plus de 3 h : transaction unique, annulée en entier, silver restait au 26/09. Vérifié avant relance que la nouvelle clé ne crée pas de doublons : les 20 323 couples (acheteur, id) à plusieurs CPV sont de vrais marchés distincts (lots, ou acheteurs réutilisant un même id), que l'ancien format perdait. Le rapprochement flou (niveau 3) est désormais mis en cache par nom, partagé entre acheteurs et titulaires (il ne dépend pas de l'acheteur ; jusqu'à ~50 s par appel sur un nom courant), et le script affiche sa progression. Rebuild complet en 1 h 29 : `silver_marches` 1 146 879 lignes, `silver_attributions` 1 163 157.
+
+**2. Gold reconstruit.** `construire_gold_marches.py` étant purement additif, le nouveau format d'uid rendait obsolètes 24 175 des 27 299 marchés gold (mêmes marchés sous un nouvel identifiant) : sans nettoyage, gold aurait compté environ 24 000 marchés deux fois. Sauvegarde horodatée des tables silver et gold (`backup_*_20261104`), suppression des 24 175 marchés et 26 459 attributions obsolètes après confirmation explicite, reconstruction, 13 acheteurs orphelins retirés, enrichissement SIRENE (dont le rattrapage par API pour 1 entreprise), embeddings régénérés. Gold : 31 078 marchés (+14 %), 30 256 attributions, 2 955 acheteurs, 7 560 entreprises.
+
+**3. Fourchette de prix corrigée.** Constaté sur un vrai briefing (Cour des comptes, objet libre, CPV déduit 72500000 et élargi aux acheteurs comparables) : « 1 € — 200 000 000 € (n=12) ». Deux défauts : `n` était le nombre de marchés du seul acheteur d'origine alors que la fourchette portait sur 223 lignes d'attribution (un accord-cadre multi-titulaires comptait plusieurs fois) ; et le min/max brut était écrasé par un seul montant aberrant (sujet, section 3 : montants DECP souvent égaux au plafond d'accord-cadre). Corrigé : un montant par marché distinct, `n` devient un fait de la fiche (`fourchette_prix_nb_marches`, donc contrôlé par la porte de vérification), et à partir de 5 marchés la fourchette est la moitié centrale des montants (1er–3e quartile). Résultat : « 270 811 € — 4 158 074 € (n=248, moitié centrale des montants, indicatif) ». Couverture globale inchangée : les deux métadonnées de prix sont exclues de la moyenne pour ne pas tripler le poids de la section prix. Test de non-régression ajouté.
+
+**4. Test adapté à des données plus riches.** `test_agent_elargit_une_famille_pauvre` utilisait le couple 05781313100026 / 72413000, qui a désormais 2 marchés sur le CPV exact (lots revenus avec le nouveau format d'uid) : le seuil d'expansion est atteint et l'agent n'a plus à élargir. Ce n'est pas une régression ; cas remplacé par 72232000, même acheteur (1 marché exact, élargissement 722320 → 7223 → 72, puis acheteurs comparables).
+
+**5. Ré-exécution complète** :
+
+| Vérification | Résultat |
+|---|---|
+| `pytest tests/` | **97 passed, 4 skipped** (2 skip = défi anti-bot DuckDuckGo ; 2 skip = `ANTHROPIC_API_KEY` absente) — les tests des connecteurs DECP, TED, BOAMP et SIRENE interrogent les vraies API, sans simulation |
+| `python scripts/harnais_evaluation.py` | **11/11** |
+| `python scripts/mesurer_precision_resolution.py` | **92 %** (36/39), 100 % hors homonymie (33/33) |
+| `python scripts/mesurer_precision_sortant.py` | **6/6 (100 %)**, 1 cas exclu, confiance 7/7 |
+| `python scripts/verification_finale_sirene.py` | **8/8** |
+| `python scripts/mesurer_cout_latence_briefing.py` | 0,00 EUR ; latence médiane 68 ms (riche) à 383 ms (pauvre, agent d'expansion) |
+| `python scripts/mesurer_couverture_sections.py` | 0,89 (Cour des comptes), 0,00 (UGAP, acheteur inconnu) |
+| `graphe_concurrentiel.py`, `marches_similaires.py`, `detecter_recoupement_boamp.py`, `briefing.py` | exécutés sans erreur |
+
+**Non vérifié** : verbalisation par un vrai appel LLM (clé absente) ; démarrage de PostgreSQL par `scripts/windows/demarrer_postgres.ps1` sur un serveur arrêté — le serveur en cours, lancé dans un autre contexte Windows, ne pouvait pas être arrêté pour l'essai (le cas « serveur déjà démarré » est vérifié). Le serveur portable n'étant pas un service Windows, il doit être relancé après chaque redémarrage du PC (README, section Installation).
 
 ## Annexe
 
