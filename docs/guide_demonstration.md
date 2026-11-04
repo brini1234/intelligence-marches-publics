@@ -15,9 +15,11 @@ venv/Scripts/python.exe -c "import psycopg2; psycopg2.connect('postgresql://stag
 
 **Si la connexion échoue** (serveur arrêté — cette installation portable n'est pas un service qui démarre seul au boot, contrairement à `brew services` sur Mac) :
 
-```bash
-"C:\Users\USER\pgsql16\extracted\pgsql\bin\pg_ctl.exe" start -D "C:\Users\USER\pgsql16\data" -l "C:\Users\USER\pgsql16\logfile_demo.log" -w -t 60
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\demarrer_postgres.ps1
 ```
+
+(Idempotent ; équivaut à `pg_ctl start -D %USERPROFILE%\pgsql16\data -w`.)
 
 Cette opération ne touche à aucune donnée ; en cas d'arrêt non propre précédent (redémarrage de la machine, coupure), PostgreSQL rejoue automatiquement ses journaux WAL au démarrage (quelques secondes, déjà observé sans perte de données sur cette machine).
 
@@ -55,7 +57,7 @@ afficher_bloc(lignes)
 "
 ```
 
-Sortie attendue (8 lignes, ≤ 10 imposées par le sujet ; revérifiée le 30/09/2026 — même résultat avec `python scripts/briefing.py --acheteur "cour des comptes" --cpv 72220000`) :
+Sortie attendue (8 lignes, ≤ 10 imposées par le sujet ; revérifiée le 04/11/2026 après la reconstruction silver/gold et le correctif de la fourchette de prix, rapport de stage section 23 — même résultat avec `python scripts/briefing.py --acheteur "cour des comptes" --cpv 72220000`) :
 
 ```
 ============================================================
@@ -63,14 +65,16 @@ Sortie attendue (8 lignes, ≤ 10 imposées par le sujet ; revérifiée le 30/09
 2. Sortant probable : GRANT THORNTON, confiance élevée (couverture: 100%)
 3. Échéance estimée : 2026-12-21 (dernier marché: 2026-07-21) (couverture: 100%)
 4. Concurrents observés : CTF CONSEIL (3/11 attribution(s)), ERNST ET YOUNG ADVISORY (EY CONSULTING-EY PARTHENON-EY FABERNOVEL) (2/11 attribution(s)), RSM FRANCE (1/11 attribution(s)), ALTERMES (1/11 attribution(s)), PRICEWATERHOUSECOOPERS ADVISORY (1/11 attribution(s)) (couverture: 100%)
-5. Fourchette de prix : 41 864 € — 95 840 € (n=11, indicatif) (couverture: 100%)
+5. Fourchette de prix : 52 175 € — 66 300 € (n=11, moitié centrale des montants, indicatif) (couverture: 100%)
 6. Pondération de l'acheteur : non disponible (couverture: 0%)
-7. Historique : 11 marché(s) similaire(s) observé(s) — marché du sortant : 110000288000161000197376 (sur 11 marché(s) en source)
+7. Historique : 11 marché(s) similaire(s) observé(s) — marché du sortant : 110000288000161000197376_72220000 (sur 11 marché(s) en source)
 8. COUVERTURE GLOBALE : 89%
 ============================================================
 ```
 
-**Deux changements par rapport à une version antérieure de ce guide, tous deux attendus, pas des régressions** :
+**Changements par rapport à une version antérieure de ce guide, tous attendus, pas des régressions** :
+- Ligne 5 (04/11/2026) : `41 864 € — 95 840 € (n=11)` → `52 175 € — 66 300 € (n=11, moitié centrale des montants)` — à partir de 5 marchés, la fourchette est le 1er-3e quartile plutôt que le min/max brut (rapport, section 23).
+- Ligne 7 (04/11/2026) : l'uid du marché porte désormais le suffixe `_72220000` (nouveau format d'uid DECP du 30/09/2026).
 - Ligne 3 (échéance) : `2027-01-21` → `2026-12-21`. Ce couple acheteur/CPV a 3 marchés tiés exactement sur la même `date_notification` (2026-07-21, durées 6/9/5 mois) — cas réel qui a servi à découvrir et corriger le bug documenté en section 18 du rapport de stage (`detecter_sortant.py`, l'échéance provenait parfois d'un marché différent du sortant retourné). `2026-12-21` = 2026-07-21 + 5 mois, la durée réelle du marché du sortant retourné ; `2027-01-21` (ancienne valeur) provenait à tort du marché tié à 6 mois.
 - Ligne 4 (concurrents) : triés par fréquence décroissante depuis le correctif de la section 19 du rapport (CTF CONSEIL, le plus fréquent, apparaît en premier), plutôt que par ordre d'apparition — même liste, ordre différent.
 
