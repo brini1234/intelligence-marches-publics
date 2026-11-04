@@ -42,6 +42,24 @@ python scripts/briefing.py --acheteur "cour des comptes" --objet "audit des syst
 
 **Fourchette de prix robuste (04/11/2026)** : la fourchette affichée est calculée sur un montant par marché **distinct** (un accord-cadre multi-titulaires ne compte plus plusieurs fois) et `n` est désormais le nombre de marchés réellement utilisés (fait `fourchette_prix_nb_marches` de la fiche, donc contrôlé par la porte de vérification) — avant, `n` était le nombre de marchés du seul acheteur d'origine. À partir de 5 marchés, la fourchette est la **moitié centrale des montants** (1er–3e quartile) plutôt que le min/max brut, qu'un seul montant aberrant (1 €, plafond d'accord-cadre à 200 M€ — sujet, section 3) rendait inutilisable ; en dessous de 5, min/max. Cas réel : Cour des comptes / objet libre passait de « 1 € — 200 000 000 € (n=12) » à « 270 811 € — 4 158 074 € (n=248, moitié centrale des montants, indicatif) ». Test : `tests/test_fiche_de_faits.py`.
 
+## Démonstration et soutenance
+
+Livrable du sujet, section 7 : *« démonstration de 10 minutes : acheteur et objet de marché vers un bloc de décision sourcé »*.
+
+| Document | Contenu |
+|---|---|
+| `docs/script_demonstration_10min.md` | Déroulé minuté, commandes PowerShell et sorties réelles (rejouées le 04/11/2026), priorités de coupe, questions probables |
+| `docs/guide_demonstration.md` | Référence technique : checklist avant présentation, commandes complémentaires, filet de sécurité |
+| `docs/slides/soutenance.html` | Les 13 slides de soutenance, consultables hors ligne dans un navigateur, notes du présentateur sous chaque slide (flèches des schémas rendues par « → », icônes omises) |
+| `docs/slides/source/` | Fichiers sources du deck (`deck.json`, une page HTML par slide). La version de référence, avec mode présentation et export PowerPoint/PDF, est l'artefact Slides sur claude.ai |
+| `docs/rapport_de_stage.md` | Rapport de stage (architecture, métriques, limites ; section 23 pour la vérification du 04/11/2026) |
+
+Démonstration de la porte anti-hallucination en une commande — un texte fidèle à la fiche est accepté, le même texte avec un concurrent, un montant et une date inventés est rejeté :
+
+```
+python scripts/demo_porte_verification.py
+```
+
 ## Pipeline de données (périmètre CPV 72xxxxxx — services informatiques, France)
 
 Le périmètre final est celui proposé par le sujet, section 6 : *« services informatiques (CPV 72xxxxxx), France, historique de 3 à 5 ans »* — jamais un choix manuel d'acheteur, tout le périmètre est chargé automatiquement.
