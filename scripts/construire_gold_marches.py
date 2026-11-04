@@ -183,12 +183,17 @@ def construire_gold_marches():
             )
         """)).scalar()
 
+    def fr(n: int) -> str:
+        # Séparateur de milliers sur le nombre seul, jamais sur les
+        # virgules du texte qui l'entoure.
+        return f"{n:,}".replace(",", " ")
+
     print(f"\n✅ Construction gold terminée. Totaux en base : "
-          f"{nb_acheteurs:,} acheteurs, {nb_marches:,} marchés, "
-          f"{nb_entreprises:,} entreprises, {nb_attributions:,} attributions".replace(",", " "))
-    print(f"  silver_marches : {nb_silver_total:,} ligne(s) au total (France/3 ans, tous secteurs, "
-          f"non filtré) ; {nb_hors_perimetre_cpv:,} hors périmètre CPV {PREFIXE_CPV_PERIMETRE}xxxxxx "
-          f"(non exclues, simplement hors du périmètre métier de ce produit)".replace(",", " "))
+          f"{fr(nb_acheteurs)} acheteurs, {fr(nb_marches)} marchés, "
+          f"{fr(nb_entreprises)} entreprises, {fr(nb_attributions)} attributions")
+    print(f"  silver_marches : {fr(nb_silver_total)} ligne(s) au total (France/3 ans, tous secteurs, "
+          f"non filtré) ; {fr(nb_hors_perimetre_cpv)} hors périmètre CPV {PREFIXE_CPV_PERIMETRE}xxxxxx "
+          f"(non exclues, simplement hors du périmètre métier de ce produit)")
     print(f"  Dans le périmètre CPV {PREFIXE_CPV_PERIMETRE}xxxxxx, exclus de gold : "
           f"{nb_exclus_sans_acheteur} sans SIRET acheteur valide, "
           f"{nb_exclus_doublons} doublon(s) probable(s) inter-sources "

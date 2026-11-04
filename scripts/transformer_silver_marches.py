@@ -57,7 +57,7 @@ from scripts.resolution_identite import (
 PREFIXE_CPV_PERIMETRE = "72"
 
 
-def _resoudre_acheteurs_niveaux_2_3(connexion) -> int:
+def _resoudre_acheteurs_niveaux_2_3(connexion, cache_flou: dict) -> int:
     """
     Niveaux 2/3 de la hiérarchie de résolution d'identité (sujet section 5),
     appliqués aux acheteurs dont l'identifiant brut a échoué au niveau 1
@@ -105,12 +105,14 @@ def _resoudre_acheteurs_niveaux_2_3(connexion) -> int:
     """), {"prefixe_cpv": f"{PREFIXE_CPV_PERIMETRE}%"}).fetchall()
 
     nb_resolus = 0
-    for uid, identifiant_brut, nom_brut in lignes:
+    for i, (uid, identifiant_brut, nom_brut) in enumerate(lignes, start=1):
+        if i % 100 == 0:
+            print(f"    {i}/{len(lignes)} acheteur(s) traité(s) ...", flush=True)
         cle_cache = (identifiant_brut, nom_brut)
         if cle_cache in cache:
             resultats = cache[cle_cache]
         else:
-            resultats = resoudre(identifiant_brut, nom_brut, connexion)
+            resultats = resoudre(identifiant_brut, nom_brut, connexion, cache_flou=cache_flou)
             cache[cle_cache] = resultats
         if not resultats:
             continue
@@ -194,7 +196,7 @@ def _resoudre_titulaires_niveau_2_tous_secteurs(connexion) -> int:
     return nb_apres - nb_avant
 
 
-def _resoudre_titulaires_niveaux_2_3(connexion) -> int:
+def _resoudre_titulaires_niveaux_2_3(connexion, cache_flou: dict) -> int:
     """Même principe que ci-dessus, côté titulaires. Un identifiant brut
     peut produire plusieurs résultats (champ multi-valeurs : co-traitance
     concaténée dans une seule chaîne) -> plusieurs lignes silver_attributions.
@@ -239,12 +241,17 @@ def _resoudre_titulaires_niveaux_2_3(connexion) -> int:
     """), {"prefixe_cpv": f"{PREFIXE_CPV_PERIMETRE}%"}).fetchall()
 
     nb_resolus = 0
-    for uid, identifiant_brut, nom_brut, source, siret_acheteur in lignes:
+    for i, (uid, identifiant_brut, nom_brut, source, siret_acheteur) in enumerate(lignes, start=1):
+        if i % 100 == 0:
+            print(f"    {i}/{len(lignes)} titulaire(s) traité(s) ...", flush=True)
         cle_cache = (identifiant_brut, nom_brut, siret_acheteur)
         if cle_cache in cache:
             resultats = cache[cle_cache]
         else:
-            resultats = resoudre(identifiant_brut, nom_brut, connexion, siret_acheteur=siret_acheteur)
+            resultats = resoudre(
+                identifiant_brut, nom_brut, connexion,
+                siret_acheteur=siret_acheteur, cache_flou=cache_flou,
+            )
             cache[cle_cache] = resultats
         for r in resultats:
             resultat = connexion.execute(text("""
@@ -370,11 +377,14 @@ def transformer_silver_marches():
         print(f"    {nb_titulaires_normalises} couple(s) marché/titulaire supplémentaire(s) résolu(s)")
 
         print("  Résolution d'identité niveaux 2/3 (acheteurs) — normalisation puis rapprochement flou ...")
-        nb_acheteurs_resolus = _resoudre_acheteurs_niveaux_2_3(connexion)
+        # Cache du niveau 3 (nom -> rapprochement flou) partagé entre
+        # acheteurs et titulaires : cf. resoudre(), paramètre cache_flou.
+        cache_flou: dict = {}
+        nb_acheteurs_resolus = _resoudre_acheteurs_niveaux_2_3(connexion, cache_flou)
         print(f"    {nb_acheteurs_resolus} acheteur(s) supplémentaire(s) résolu(s)")
 
         print("  Résolution d'identité niveaux 2/3 (titulaires) — normalisation puis rapprochement flou ...")
-        nb_titulaires_resolus = _resoudre_titulaires_niveaux_2_3(connexion)
+        nb_titulaires_resolus = _resoudre_titulaires_niveaux_2_3(connexion, cache_flou)
         print(f"    {nb_titulaires_resolus} couple(s) marché/titulaire supplémentaire(s) résolu(s)")
 
         # Validation de plausibilité des dates (sujet, section 6 : silver

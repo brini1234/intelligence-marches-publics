@@ -303,6 +303,7 @@ def resoudre(
     siret_acheteur: str | None = None,
     avec_historique_sirene: bool = False,
     avec_enrichissement_web: bool = False,
+    cache_flou: dict | None = None,
 ) -> list[dict]:
     """
     Point d'entrée : applique le niveau 2, puis le niveau 3, puis (sujet
@@ -346,7 +347,20 @@ def resoudre(
     if resultats_finaux:
         return resultats_finaux
 
-    resultat_flou = resoudre_par_similarite(nom_brut, connexion) if nom_brut else None
+    # cache_flou (optionnel, nom_brut -> résultat du niveau 3) : le niveau 3
+    # ne dépend que du nom, jamais de siret_acheteur — un même titulaire
+    # cité par plusieurs acheteurs n'a pas à repasser plusieurs fois le
+    # rapprochement pg_trgm (jusqu'à ~50 s par appel sur un nom courant,
+    # mesuré le 04/11/2026). Le niveau 4a, qui dépend de l'acheteur, reste
+    # recalculé à chaque appel ci-dessous.
+    if not nom_brut:
+        resultat_flou = None
+    elif cache_flou is not None and nom_brut in cache_flou:
+        resultat_flou = cache_flou[nom_brut]
+    else:
+        resultat_flou = resoudre_par_similarite(nom_brut, connexion)
+        if cache_flou is not None:
+            cache_flou[nom_brut] = resultat_flou
 
     if resultat_flou and not resultat_flou.get("ambigu") and resultat_flou["siret"] is not None:
         # Niveau 3 confiant et non ambigu : c'est déjà le résultat le plus

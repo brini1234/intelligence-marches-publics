@@ -40,9 +40,14 @@ def test_agent_declare_donnees_insuffisantes_sur_acheteur_sans_historique():
 
 
 def test_agent_elargit_une_famille_pauvre():
-    # Cas réel découvert en base : un seul marché sur ce CPV exact, mais
-    # plusieurs sur le préfixe CPV plus large (72413000 -> 7241).
-    resultat = agent_expansion_couverture("05781313100026", "72413000")
+    # Cas réel : un seul marché sur ce CPV exact, plusieurs sur le préfixe
+    # CPV plus large (72232000 -> 722320 -> 7223 -> 72 : 29 marchés).
+    # Remplace le 04/11/2026 l'ancien cas 72413000 : depuis le nouveau format
+    # d'uid DECP (acheteur||id||'_'||cpv, chargement du 30/09/2026), les lots
+    # que l'ancien format perdait sont revenus et cet acheteur a désormais 2
+    # marchés sur 72413000 -- seuil d'expansion atteint, l'agent n'a plus à
+    # élargir (donnée réelle devenue plus riche, pas une régression).
+    resultat = agent_expansion_couverture("05781313100026", "72232000")
     assert resultat["type"] == "resultat"
     assert any(e["axe"] == "cpv_parent" for e in resultat["expansions_appliquees"])
     assert resultat["resultat_sortant"]["nb_marches_famille"] > 1
@@ -60,7 +65,7 @@ def test_agent_elargit_reellement_les_statistiques_via_acheteurs_comparables():
     # ne suffit pas seul à couvrir tout le potentiel d'élargissement --
     # l'agent trouve aussi des acheteurs comparables (même NAF) dont
     # l'historique doit désormais alimenter historique_elargi.
-    resultat = agent_expansion_couverture("05781313100026", "72413000")
+    resultat = agent_expansion_couverture("05781313100026", "72232000")
     assert resultat["type"] == "resultat"
     assert resultat["acheteurs_comparables"]
     assert resultat["historique_elargi"]
