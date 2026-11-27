@@ -125,24 +125,24 @@
 <div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
 <div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#6B7280">Bronze · brut</p>
-<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">2,6 M lignes</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">3,9 M lignes</p>
 <p style="font-size:26px;line-height:1.4;color:#3D4A5C">Tous secteurs, 3 ans, sans filtre, versionné</p>
 </div>
 <div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
 <div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#6B7280">Silver · nettoyé</p>
-<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">1,15 M marchés</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1">1,23 M marchés</p>
 <p style="font-size:26px;line-height:1.4;color:#3D4A5C">Dédupliqués, identités résolues, toujours non filtrés</p>
 </div>
 <div style="font-size:56px;font-weight:600;color:#D9822B;align-self:center">→</div>
 <div style="flex:1;background:#14213D;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px">
 <p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#F2A65A">Gold · produit</p>
-<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1;color:#F6F4EE">31 078 marchés</p>
+<p style="font-family:'Source Serif 4', Georgia, serif;font-size:44px;font-weight:600;line-height:1.1;color:#F6F4EE">33 195 marchés</p>
 <p style="font-size:26px;line-height:1.4;color:#C9D2E0">Filtre CPV 72 appliqué ici, et seulement ici</p>
 </div>
 </div>
 <p style="font-size:32px;line-height:1.4;color:#3D4A5C;width:1550px">Aucune sélection manuelle à l’import : les CPV sont mal saisis à la source, filtrer avant le chargement perdrait sans trace des marchés réellement en périmètre.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">5 · Au 04/11/2026 : bronze 2 359 585 DECP + 202 929 TED · silver 1 146 879 marchés</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">5 · Au 27/11/2026 : bronze 3 587 847 DECP + 302 785 TED · silver 1 225 934 marchés</p>
 
 </section>
 </div></div>
@@ -313,14 +313,14 @@
 <div style="background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:8px">
 <p style="font-family:'Source Serif 4', Georgia, serif;font-size:96px;font-weight:600;line-height:1;color:#2B5C8A">0,00 €</p>
 <h3 style="font-size:32px;font-weight:600;line-height:1.25">Coût par briefing</h3>
-<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Latence médiane 68 à 383 ms</p>
+<p style="font-size:26px;line-height:1.4;color:#3D4A5C">Latence médiane 75 à 371 ms</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">11 · Mesuré le 04/11/2026 · 97 tests automatisés au vert · harnais d’évaluation 11/11 · contrôle SIRENE 8/8</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">11 · Mesuré le 27/11/2026 · 97 tests automatisés au vert · harnais d’évaluation 11/11 · contrôle SIRENE 8/8</p>
 
 </section>
 </div></div>
-<details class="notes"><summary>Notes du présentateur — slide 11</summary><p>Lancer py scripts\harnais_evaluation.py (environ 2 secondes, termine par 11/11). Puis citer les six métriques. Résolution d’identité : 100 % hors homonymes stricts. Latence : 68 ms cas riche, 383 ms cas pauvre qui déclenche l’agent d’expansion. Coût nul car le bloc de décision n’appelle aucun LLM.</p></details>
+<details class="notes"><summary>Notes du présentateur — slide 11</summary><p>Lancer py scripts\harnais_evaluation.py (environ 2 secondes, termine par 11/11). Puis citer les six métriques. Résolution d’identité : 100 % hors homonymes stricts. Latence : 75 ms cas riche, 371 ms cas pauvre qui déclenche l’agent d’expansion. Coût nul car le bloc de décision n’appelle aucun LLM.</p></details>
 <div class="cadre"><div class="slide"><section id="limites" data-transition="fade" style="background:#F6F4EE;color:#14213D;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:36px">
 <div style="display:flex;flex-direction:column;gap:16px">
 <p style="font-size:28px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#B4561A">Limites assumées</p>

@@ -686,6 +686,37 @@ Relecture section par section du sujet contre le code, puis ré-exécution sur l
 
 **Non vérifié** : toujours aucun vrai appel LLM (clé absente). Le modèle configuré, `claude-haiku-4-5` (`scripts/verbaliser_llm.py`), est d'une génération antérieure à la gamme Claude actuelle : vérifier sa disponibilité avant de configurer une clé.
 
+## 25. Rafraîchissement complet du pipeline du 27/11/2026 : un défaut de l'agent d'expansion révélé par les nouvelles données
+
+**Contexte.** Pipeline relancé de bout en bout sur les données du jour (README, section « Pipeline de données », étapes 1 à 4 et 7 à 12). Sauvegarde préalable : `pg_dump` des 7 tables silver et gold (`data/sauvegardes/silver_gold_avant_rebuild_20261127.dump`, 138 Mo, hors Git), les tables `backup_*` ayant été supprimées le matin même (section 24).
+
+**1. Ingestion.** Le connecteur DECP ne retélécharge pas un Parquet déjà présent (`_download_parquet_if_needed`) : relancer tel quel aurait rechargé le fichier du 30/09 et ajouté 1,2 M lignes strictement identiques au bronze. L'ancien fichier a donc été archivé (`data/decp/decp_20260930.parquet`, comme `decp_20260803.parquet` avant lui) pour forcer le téléchargement du fichier du jour. Résultat : 1 228 262 lignes chargées, données publiées jusqu'au 25/11/2026, **+74 183 marchés distincts** (bronze : 3 587 847 lignes, 2 047 058 uid). TED : 99 856 avis récupérés par l'API, publiés jusqu'au 27/11/2026, **+4 924 avis distincts** (107 839). Cache BOAMP rafraîchi (178 avis CPV72, contre 162 ; ancien cache archivé). Le stock SIRENE national n'a pas été réimporté : fichiers locaux inchangés (`DROP` + `COPY` de 16 Go pour un résultat identique) ; les entreprises plus récentes passent par l'API (`completer_via_api_sirene.py`).
+
+**2. Silver et gold.** Silver reconstruit en 1 h 07 (contre 1 h 29 le 04/11, grâce au cache du rapprochement flou) : 1 225 934 marchés, 1 238 804 attributions, 12 146 couples résolus par le niveau 2, 1 100 acheteurs et 932 couples titulaires résolus par les niveaux 2/3, 9 567 doublons inter-sources flagués. Gold : **33 195 marchés** (+2 117), 31 922 attributions, 3 037 acheteurs, 7 779 entreprises. `construire_gold_marches.py` a signalé 24 marchés obsolètes : tous des avis TED devenus doublons d'un marché DECP nouvellement publié (le même marché aurait été compté deux fois). Supprimés avec leurs 19 attributions après confirmation explicite, sauvegardés au préalable en CSV (`data/sauvegardes/*_obsoletes_20261127.csv`) ; aucun acheteur orphelin. Enrichissement SIRENE (NAF renseigné pour 7 743/7 779 entreprises), contrôle SIRENE 8/8, embeddings complétés (2 141 nouveaux, 33 167/33 195 = 100 % des objets non vides).
+
+**3. Défaut réel trouvé et corrigé dans l'agent d'expansion.** Après le rebuild, `test_agent_elargit_reellement_les_statistiques_via_acheteurs_comparables` échouait : `historique_elargi` vide. Cause : l'axe « acheteurs comparables, même département » était considéré comme réussi dès qu'il trouvait au moins un acheteur, sans vérifier ce que cet acheteur apportait. Un nouvel acheteur de même NAF (36.00Z) dans les Bouches-du-Rhône était arrivé avec les données du jour — la Régie des eaux du Pays d'Aix, avec un unique avis TED du 09/10/2026 sans titulaire résolu et à montant nul : l'agent s'arrêtait sur lui et ne tentait jamais l'axe national, qui retrouve 20 acheteurs avec un historique réel. Contraire au sujet (section 4 : l'agent « réévalue »). Corrigé dans `scripts/agent_expansion_couverture.py` : l'apport réel de l'axe département est évalué ; s'il est vide, l'agent élargit au national, et la trace (`expansions_appliquees`) l'indique (« aucun historique exploitable — élargi au national ») au lieu d'afficher un élargissement sans effet. Le test existant, qui échoue sans le correctif, sert de non-régression.
+
+**4. Test rendu indépendant de l'état de la base.** `test_bloc_de_decision_ne_plante_pas_sur_famille_reelle_sans_aucun_montant` reposait sur une famille figée (26750004902888 / 72250000) qui a reçu un marché à 3 400 000 € (notifié le 07/01/2026) : donnée réelle devenue plus riche, pas une régression — le bloc affichait correctement « n=1, montants extrêmes ». La famille testée est désormais découverte à chaque exécution (au moins 2 marchés sur le CPV exact, aucun montant publié), comme le piège « CPV mal saisi » du harnais.
+
+**5. Jeu de test annoté endommagé hors pipeline, restauré.** `tests/donnees/jeu_test_resolution_identite.csv` a été modifié pendant la reconstruction silver (10 h 34) par une action extérieure au pipeline : un saut de ligne inséré au milieu du dernier cas (« ENTREPRISE COMPLETEMENT INVENTEE XYZ123 ») faisait planter `mesurer_precision_resolution.py` (`type_cas` vide). Restauré depuis Git après accord ; précision inchangée.
+
+**6. Ré-exécution complète** :
+
+| Vérification | Résultat |
+|---|---|
+| `pytest tests/` | **97 passed, 4 skipped** (2 failed avant les correctifs 3 et 4) |
+| `python scripts/harnais_evaluation.py` | **11/11** |
+| `python scripts/mesurer_precision_resolution.py` | **92 %** (36/39), 100 % hors homonymie (33/33) |
+| `python scripts/mesurer_precision_sortant.py` | **6/6 (100 %)**, 1 cas exclu, confiance 7/7 |
+| `python scripts/verification_finale_sirene.py` | **8/8** |
+| `python scripts/mesurer_cout_latence_briefing.py` | 0,00 EUR ; latence médiane 72 à 371 ms |
+| `python scripts/mesurer_couverture_sections.py` | 0,89 (Cour des comptes), 0,00 (UGAP, acheteur inconnu) |
+| Briefings du script de démonstration | sorties identiques à `docs/script_demonstration_10min.md` |
+
+Documentation et slides (`docs/slides/`) mises à jour avec les volumes et latences du jour. L'artefact Slides de référence sur claude.ai n'a pas été modifié : ses slides 5 (pipeline) et 11 (métriques) affichent encore les chiffres du 04/11.
+
+**Constaté, non corrigé** : 1 419 entreprises gold sans aucune attribution (1 421 avant le rebuild — antérieur, non causé par celui-ci). `construire_gold_marches.py` ajoute sans jamais retirer, et sa détection d'obsolescence ne couvre que `marches` ; aucune de ces entreprises n'a de marché dans le périmètre gold actuel. Sans effet sur les briefings (les concurrents viennent d'une jointure sur `attributions`), mais à nettoyer avant toute statistique sur la table `entreprises` elle-même.
+
 ## Annexe
 
 ### A. Instructions de reproduction

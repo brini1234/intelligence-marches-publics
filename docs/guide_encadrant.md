@@ -59,13 +59,13 @@ Consigne de l'encadrant : importer toutes les données, puis nettoyer.
 psql -h localhost -U stage_user -d marches_publics -c "SELECT 'bronze' AS couche, count(*) AS total, count(*) FILTER (WHERE code_cpv LIKE '72%') AS cpv72 FROM bronze_decp_marches UNION ALL SELECT 'silver', count(*), count(*) FILTER (WHERE code_cpv LIKE '72%') FROM silver_marches UNION ALL SELECT 'gold', count(*), count(*) FILTER (WHERE code_cpv LIKE '72%') FROM marches;"
 ```
 
-Résultat au 04/11/2026 :
+Résultat au 27/11/2026 (données DECP jusqu'au 25/11/2026) :
 
 | Couche | Total | dont CPV 72 |
 |---|---|---|
-| bronze (DECP) | 2 359 585 | 88 432 |
-| silver | 1 146 879 | 32 029 |
-| gold | 31 078 | 31 078 |
+| bronze (DECP) | 3 587 847 | 119 752 |
+| silver | 1 225 934 | 34 212 |
+| gold | 33 195 | 33 195 |
 
 À expliquer : le bronze contient tout (tous secteurs, téléchargé automatiquement par `scripts\charger_bronze_decp.py` et `scripts\charger_bronze_ted.py`) ; le silver nettoie et déduplique, toujours sans filtre ; le filtre « services informatiques » (CPV 72) n'est appliqué qu'à la fin, en gold, par une seule condition SQL (`WHERE code_cpv LIKE '72%'` dans `scripts\construire_gold_marches.py`), changeable sans recharger les données.
 
@@ -95,7 +95,7 @@ py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
 | Cette échéance est déjà passée (ex. Région Île-de-France : 2026-07-15) | C'est une estimation (date de notification + durée). Passée, elle signale un marché renouvelé dont l'attribution n'est pas encore publiée, ou en cours de relance. Le système affiche d'ailleurs une confiance faible. |
 | Pourquoi la fourchette n'est-elle pas un min–max ? | Les DECP publient souvent le plafond d'un accord-cadre, ou un montant symbolique à 1 € : à partir de 5 marchés, la moitié centrale des montants (1er–3e quartile) est plus représentative. Avant ce correctif, un vrai briefing affichait « 1 € — 200 000 000 € ». |
 | D'où viennent les concurrents ? | D'une jointure SQL sur le SIREN officiel (attributions ↔ entreprises), jamais d'un modèle de langage. |
-| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 68-389 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
+| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 72-371 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
 | Le référentiel SIRENE est-il complet ? | 29,8 M unités légales et 43,7 M établissements, contrôle 8/8 : `py scripts\verification_finale_sirene.py`. |
 
 ## 8. Si quelque chose ne marche pas

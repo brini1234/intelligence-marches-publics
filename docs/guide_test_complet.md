@@ -80,7 +80,7 @@ with engine.connect() as c:
         print(t, c.execute(text(f'SELECT count(*) FROM {t}')).scalar())
 "
 ```
-Attendu (04/11/2026, après la reconstruction silver/gold — rapport de stage, section 23) : `bronze_decp_marches` 2 359 585, `bronze_ted_notices` 202 929, `silver_marches` 1 146 879, `silver_attributions` 1 163 157, `marches` 31 078, `attributions` 30 256.
+Attendu (27/11/2026, après le rafraîchissement complet — rapport de stage, section 25) : `bronze_decp_marches` 3 587 847, `bronze_ted_notices` 302 785, `silver_marches` 1 225 934, `silver_attributions` 1 238 804, `marches` 33 195, `attributions` 31 922.
 
 Relancer tout le pipeline depuis zéro (plusieurs heures, seulement si les sources source ont changé) :
 ```bash

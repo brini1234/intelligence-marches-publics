@@ -47,7 +47,7 @@ Les commandes ci-dessous l'utilisent (`py scripts\...`). Sans lui, remplacer `py
 
 **À dire** : *« Trois principes, tirés du sujet. Un : les faits sont calculés, jamais générés — tous les chiffres viennent de requêtes SQL sur PostgreSQL. Deux : cœur déterministe, périphérie agentique — trois agents seulement, là où la recherche est vraiment ouverte : élargir quand les données sont pauvres, enquêter sur une identité ambiguë, enrichir par le web. Trois : la couverture est un citoyen de première classe — chaque ligne affiche son taux de complétude. »*
 
-*« Côté données : DECP et TED chargés en entier, sans sélection manuelle — 2,4 millions de lignes DECP, 200 000 avis TED, tous secteurs. Nettoyés en couche silver — 1,1 million de marchés dédupliqués, identités résolues contre les 73 millions de lignes du référentiel SIRENE. Le périmètre du produit — services informatiques, CPV 72 — n'est appliqué qu'à la fin, en gold : 31 078 marchés. »*
+*« Côté données : DECP et TED chargés en entier, sans sélection manuelle — 3,6 millions de lignes DECP, 300 000 avis TED, tous secteurs. Nettoyés en couche silver — 1,2 million de marchés dédupliqués, identités résolues contre les 73 millions de lignes du référentiel SIRENE. Le périmètre du produit — services informatiques, CPV 72 — n'est appliqué qu'à la fin, en gold : 33 195 marchés. »*
 
 ## 2:00 – 4:30 — Démo n°1 : le cas central (2 min 30)
 
@@ -179,7 +179,7 @@ py scripts\harnais_evaluation.py
 - Précision de résolution d'identité : **92 %** (36/39 cas annotés à la main) — **cible du sujet > 90 % atteinte** ; 100 % hors homonymes stricts ;
 - Précision de détection du sortant : **6/6** sur cas connus ;
 - Couverture : mesurée et affichée par section (89 % sur le cas riche, 0 % sur les pièges) ;
-- Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **68 à 383 ms** selon le cas.
+- Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **75 à 371 ms** selon le cas.
 - Et **97 tests automatisés** au vert.
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)

@@ -268,23 +268,44 @@ def agent_expansion_couverture(siret_acheteur: str, code_cpv: str) -> dict:
     if naf_departement is not None:
         naf, departement = naf_departement
         with engine.connect() as connexion:
+            # Correctif du 27/11/2026 : l'axe département était considéré
+            # comme réussi dès qu'il trouvait au moins un acheteur
+            # comparable, même sans aucun historique exploitable (cas réel
+            # après le rebuild du 27/11 : un seul comparable dans le
+            # département, un avis TED sans titulaire ni montant) — l'axe
+            # national n'était alors jamais essayé et historique_elargi
+            # restait vide. L'agent réévalue désormais l'apport réel de
+            # chaque axe (sujet, section 4 : "réévalue") avant de s'arrêter.
             if departement:
-                acheteurs_comparables = _acheteurs_meme_naf(siret_acheteur, naf, departement, connexion)
-                if acheteurs_comparables:
+                comparables_dep = _acheteurs_meme_naf(siret_acheteur, naf, departement, connexion)
+                if comparables_dep:
+                    historique_dep = _historique_acheteurs_comparables(comparables_dep, cpv_effectif, connexion)
                     expansions.append({
                         "axe": "acheteurs_comparables_departement",
-                        "valeur": f"{len(acheteurs_comparables)} acheteur(s), NAF {naf}, département {departement}",
-                        "effet": "statistiques de prix/concurrents élargies (jamais le sortant)",
+                        "valeur": f"{len(comparables_dep)} acheteur(s), NAF {naf}, département {departement}",
+                        "effet": (
+                            "statistiques de prix/concurrents élargies (jamais le sortant)"
+                            if historique_dep else
+                            "aucun historique exploitable (sans titulaire résolu) — élargi au national"
+                        ),
                     })
-            if not acheteurs_comparables:
-                acheteurs_comparables = _acheteurs_meme_naf(siret_acheteur, naf, None, connexion)
-                if acheteurs_comparables:
+                    if historique_dep:
+                        acheteurs_comparables = comparables_dep
+                        historique_elargi = historique_dep
+            if not historique_elargi:
+                comparables_nat = _acheteurs_meme_naf(siret_acheteur, naf, None, connexion)
+                if comparables_nat:
+                    acheteurs_comparables = comparables_nat
+                    historique_elargi = _historique_acheteurs_comparables(comparables_nat, cpv_effectif, connexion)
                     expansions.append({
                         "axe": "perimetre_geographique_national",
-                        "valeur": f"{len(acheteurs_comparables)} acheteur(s), NAF {naf}, France entière",
-                        "effet": "statistiques de prix/concurrents élargies (jamais le sortant)",
+                        "valeur": f"{len(comparables_nat)} acheteur(s), NAF {naf}, France entière",
+                        "effet": (
+                            "statistiques de prix/concurrents élargies (jamais le sortant)"
+                            if historique_elargi else
+                            "aucun historique exploitable sur ce CPV"
+                        ),
                     })
-            historique_elargi = _historique_acheteurs_comparables(acheteurs_comparables, cpv_effectif, connexion)
             montants_elargis = _montants_acheteurs_comparables(acheteurs_comparables, cpv_effectif, connexion)
 
     # Axe 4 : fenêtre temporelle — structurellement un no-op ici (cf. docstring

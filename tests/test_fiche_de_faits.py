@@ -22,14 +22,36 @@ def test_valider_conserve_la_cle_valeur_quand_elle_est_none():
     assert "raison" not in fiche  # champ racine réellement absent, toujours omis
 
 
+def _famille_reelle_sans_aucun_montant() -> tuple[str, str]:
+    # Découverte dynamique (même principe que le piège "CPV mal saisi" de
+    # scripts/harnais_evaluation.py) : le cas figé d'origine
+    # (26750004902888 / 72250000) a reçu un marché à 3 400 000 € avec le
+    # chargement DECP du 27/11/2026 — donnée réelle devenue plus riche, pas
+    # une régression. Au moins 2 marchés sur le CPV exact : le seuil
+    # d'expansion (SEUIL_COUVERTURE_SUFFISANTE) est atteint, aucun
+    # élargissement ne peut donc ramener un montant d'ailleurs.
+    from sqlalchemy import text
+    from db.connection import get_engine
+    with get_engine().connect() as connexion:
+        ligne = connexion.execute(text("""
+            SELECT siret_acheteur, code_cpv FROM marches
+            GROUP BY siret_acheteur, code_cpv
+            HAVING COUNT(*) >= 2 AND COUNT(montant) = 0
+            ORDER BY COUNT(*) DESC, siret_acheteur, code_cpv
+            LIMIT 1
+        """)).fetchone()
+    assert ligne is not None, "aucune famille réelle sans montant en base"
+    return ligne[0], ligne[1]
+
+
 def test_bloc_de_decision_ne_plante_pas_sur_famille_reelle_sans_aucun_montant():
-    # Cas réel vérifié en base (acheteur/CPV avec 4 marchés, aucun montant
-    # publié sur aucun) : reproduisait le KeyError ci-dessus avant
-    # correction, indépendamment de tout élargissement par l'agent
-    # d'expansion (contrairement au cas déjà couvert dans
-    # test_bloc_de_decision.py, qui peut être élargi et retrouver un
-    # montant selon l'état de la base).
-    lignes = construire_bloc_de_decision("26750004902888", "72250000", "TEST")
+    # Famille réelle (acheteur/CPV, aucun montant publié sur aucun marché) :
+    # reproduisait le KeyError ci-dessus avant correction, indépendamment
+    # de tout élargissement par l'agent d'expansion (contrairement au cas
+    # déjà couvert dans test_bloc_de_decision.py, qui peut être élargi et
+    # retrouver un montant selon l'état de la base).
+    siret, cpv = _famille_reelle_sans_aucun_montant()
+    lignes = construire_bloc_de_decision(siret, cpv, "TEST")
     assert len(lignes) <= 10
     ligne_prix = next(l for l in lignes if l.startswith("Fourchette de prix"))
     assert "non disponible" in ligne_prix
