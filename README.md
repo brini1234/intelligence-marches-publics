@@ -141,6 +141,8 @@ Le sujet précise où les vecteurs interviennent, et nulle part ailleurs : *« r
 2. afficher `SELECT COUNT(*)` sur la sélection ciblée pour valider le volume concerné ;
 3. attendre confirmation explicite avant d’exécuter le `DELETE` ou l’`UPDATE`.
 
+Ces tables `backup_*` sont temporaires : une fois l'opération validée (tests et harnais au vert), elles peuvent être supprimées, sur confirmation explicite également. Purge complète effectuée le 27/11/2026 (cf. « Limites de données connues » ci-dessous).
+
 Exception assumée : les tables de stock brutes (`sirene_stock_unite_legale`, `sirene_stock_etablissement`) sont entièrement reconstruites à chaque exécution de `importer_stock_sirene_national.py` (`DROP` + `COPY` complet) — ce ne sont pas des données métier, donc leur nettoyage par `nettoyer_stock_sirene.py` n'a pas besoin de sauvegarde horodatée.
 
 ## Volumétrie et couverture (au 04/11/2026)
@@ -212,7 +214,7 @@ Périmètre gold : services informatiques (CPV 72xxxxxx), France, marchés notif
 - L'API Sirene applique une limite d'environ 30 requêtes/minute (au-delà : `429 Too Many Requests`) ; `completer_via_api_sirene.py` respecte ce débit et peut nécessiter plusieurs passages successifs sur un gros résidu.
 - **Rapprochement flou lent sur les noms courts/fréquents** : une requête `similarity()` contre 29,8M lignes peut prendre de 1 à 20 secondes selon la rareté du nom, même avec l'index trigram (`idx_sirene_stock_unite_legale_denom_trgm`) et le seuil `pg_trgm.similarity_threshold` relevé au niveau du seuil d'acceptation. Pas de cache entre appels identiques au sein d'une même exécution — acceptable pour le volume actuel (quelques centaines de résolutions par run), à revoir si le volume grossit significativement.
 - **Bronze non purgé automatiquement** : chaque exécution de `charger_bronze_decp.py`/`charger_bronze_ted.py` ajoute des lignes (c'est le versionnement voulu) sans jamais en supprimer — sur de nombreuses ré-exécutions successives sans changement source, `bronze_decp_marches` grossit sans purge automatique des versions anciennes. Acceptable à l'échelle du stage (8 semaines) ; une politique de rétention serait nécessaire en production.
-- Sauvegardes horodatées disponibles en base : `backup_*_20260803` (recadrage national → CPV72), `backup_*_pre_bsg_20260803` (avant reconstruction bronze/silver/gold) et `backup_*_pre_s3_20260803` (avant résolution d'identité) — conservées par sécurité, non utilisées par le pipeline.
+- **Plus aucune table de sauvegarde en base (depuis le 27/11/2026)** : les 25 tables `backup_*` créées entre le 03/08 et le 04/11/2026 (recadrage national → CPV72, avant reconstruction bronze/silver/gold, avant résolution d'identité, nettoyages gold du 16/09 et du 04/11) ont été supprimées après confirmation explicite (895 Mo libérés). Aucun script, test ni vue ne les utilisait ; tests et harnais ré-exécutés ensuite sans régression. Seul `sauvegarde_projet.dump` (30/08/2026, hors Git) couvre encore l'état d'août ; les états intermédiaires du 16/09 et du 04/11 ne sont plus restaurables. La base compte désormais 11 tables (~21 Go, dont l'essentiel en bronze DECP et stock SIRENE national).
 
 ## Précision du sortant et coût/latence par briefing (sujet, section 8)
 

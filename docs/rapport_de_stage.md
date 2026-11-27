@@ -663,6 +663,29 @@ Relecture section par section du sujet contre le code, puis ré-exécution sur l
 
 **Non vérifié** : verbalisation par un vrai appel LLM (clé absente) ; démarrage de PostgreSQL par `scripts/windows/demarrer_postgres.ps1` sur un serveur arrêté — le serveur en cours, lancé dans un autre contexte Windows, ne pouvait pas être arrêté pour l'essai (le cas « serveur déjà démarré » est vérifié). Le serveur portable n'étant pas un service Windows, il doit être relancé après chaque redémarrage du PC (README, section Installation).
 
+## 24. Vérification totale et nettoyage de la base du 27/11/2026
+
+**1. Ré-exécution complète, sans modification du code.** Serveur PostgreSQL déjà démarré (`demarrer_postgres.ps1` : cas « serveur déjà démarré »), extensions `vector` 0.8.6 et `pg_trgm` 1.6 présentes. Aucune branche non fusionnée (`audit-2026-09-30` et `resolution-niveau2-tous-secteurs` : 0 commit d'avance sur `main`), dépôt synchronisé avec `origin/main`.
+
+| Vérification | Résultat |
+|---|---|
+| `pytest tests/` | **97 passed, 4 skipped** (mêmes 4 skips qu'au 04/11 : défi anti-bot DuckDuckGo ×2, `ANTHROPIC_API_KEY` absente ×2) |
+| `python scripts/harnais_evaluation.py` | **11/11** |
+| `python scripts/mesurer_precision_resolution.py` | **92 %** (36/39), 100 % hors homonymie (33/33) |
+| `python scripts/mesurer_precision_sortant.py` | **6/6 (100 %)**, 1 cas exclu, confiance 7/7 |
+| `python scripts/mesurer_cout_latence_briefing.py` | 0,00 EUR ; latence médiane 77 ms (riche) à 383 ms (pauvre, agent d'expansion) |
+| `python scripts/mesurer_couverture_sections.py` | 0,89 (Cour des comptes), 0,00 (UGAP, acheteur inconnu) |
+| `briefing.py` : Cour des comptes / 72220000 | 8 lignes en 0,8 s, sortie identique au 04/11 |
+| `briefing.py` : UGAP, acheteur inconnu, « region » (ambigu), `--objet` en texte libre, `--llm` sans clé | comportements attendus (données insuffisantes ×2, liste de 118 candidats avec code de sortie 2, CPV déduit 72500000, repli sur le gabarit déterministe) |
+| `demo_porte_verification.py` | texte fidèle accepté, phrase inventée rejetée |
+| Fiche de faits produite | validée par `FicheDeFaits` (Pydantic) ; `schema/*.schema.json` identiques à `model_json_schema()` |
+
+**2. Suppression des tables de sauvegarde.** Les 25 tables `backup_*` (créées du 03/08 au 04/11/2026 par la règle de sécurité des suppressions, README) occupaient 895 Mo. Avant suppression : aucune référence dans le code (`.py`, `.sql`, `.ps1`), aucune vue dépendante (`pg_depend`). Suppression en une seule transaction après confirmation explicite, puis `pytest` et harnais ré-exécutés : 97 passed / 4 skipped, 11/11. Conséquence assumée : seul `sauvegarde_projet.dump` (30/08/2026) subsiste comme sauvegarde ; les états du 16/09 et du 04/11 ne sont plus restaurables. Base restante : 11 tables, ~21 Go (bronze DECP 2,36 M lignes et stock SIRENE national 29,8 M unités légales / 43,7 M établissements pour l'essentiel).
+
+**3. `VACUUM ANALYZE`** (1 min 46 s) : taille inchangée (21 Go), comme attendu — `DROP TABLE` restitue immédiatement l'espace disque, et les tables restantes ne comptaient que 14 lignes mortes (`acheteurs`, `entreprises`). Statistiques de l'optimiseur rafraîchies ; deux avertissements sur des catalogues système (`pg_shseclabel`, `pg_parameter_acl`), réservés au superutilisateur, sans incidence.
+
+**Non vérifié** : toujours aucun vrai appel LLM (clé absente). Le modèle configuré, `claude-haiku-4-5` (`scripts/verbaliser_llm.py`), est d'une génération antérieure à la gamme Claude actuelle : vérifier sa disponibilité avant de configurer une clé.
+
 ## Annexe
 
 ### A. Instructions de reproduction

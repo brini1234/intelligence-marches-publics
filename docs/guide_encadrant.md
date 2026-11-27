@@ -1,6 +1,6 @@
 # Guide — faire tester le projet à l'encadrant
 
-Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 04/11/2026 sur le PC Windows du projet. Pour une démonstration minutée, voir `docs/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/guide_test_complet.md`.
+Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 04/11/2026 sur le PC Windows du projet, puis revérifiées à l'identique le 27/11/2026 (rapport de stage, section 24). Pour une démonstration minutée, voir `docs/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/guide_test_complet.md`.
 
 ## 1. Avant de commencer (2 minutes)
 
