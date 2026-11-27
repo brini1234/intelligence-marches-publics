@@ -739,7 +739,7 @@ Documentation et slides (`docs/slides/`) mises à jour avec les volumes et laten
 
 **7. Ré-exécution** : `pytest` **103 passed, 4 skipped** (6 nouveaux tests dans `tests/test_ponderation_acheteur.py`, dont les règles d'exclusion vérifiées sur des avis fictifs insérés dans une transaction annulée) ; harnais **11/11** ; latence médiane 80 à 365 ms (une requête de plus, indexée) ; coût 0,00 €. Base : 13 tables.
 
-**Non vérifié** : l'artefact Slides de référence sur claude.ai n'est toujours pas modifié ; ses slides 5 (pipeline), 7 (lecture du bloc), 8 (démo n°2), 11 (métriques) et 12 (limites) diffèrent désormais des fichiers du dépôt (`docs/slides/`), qui sont à jour.
+**Artefact Slides de référence** (claude.ai) mis à jour le même jour, version 9 : slides 5 (pipeline), 7 (lecture du bloc), 8 (démo n°2, notes), 11 (métriques) et 12 (limites), mêmes textes que `docs/slides/`. Rendu visuel non relu dans le navigateur (seuls des textes ont changé, à longueur comparable).
 
 ## Annexe
 
