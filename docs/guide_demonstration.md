@@ -26,7 +26,7 @@ Cette opération ne touche à aucune donnée ; en cas d'arrêt non propre préc�
 ```bash
 # 2. Suite de tests complète (~1 min)
 pytest tests/ -q
-# attendu (04/11/2026) : 97 passed, 4 skipped (101 collectés) — 2 skipped
+# attendu (27/11/2026) : 103 passed, 4 skipped (107 collectés) — 2 skipped
 # dépendent d'une vraie réponse de DuckDuckGo, niveau 5 de résolution
 # d'identité — aléa réseau, pas un échec (peut repasser "85 passed, 3
 # skipped" selon la réponse de DuckDuckGo au moment de l'exécution) ;
@@ -80,7 +80,7 @@ Sortie attendue (8 lignes, ≤ 10 imposées par le sujet ; revérifiée le 04/11
 
 Points à commenter en le montrant :
 - ligne 5 : jamais "prix du marché : X €", toujours une fourchette + n + "indicatif" (vocabulaire imposé, sujet section 2) ;
-- ligne 6 : "non disponible" plutôt que masqué — aucune source connectée ne publie la pondération ;
+- ligne 6 : "non disponible" plutôt que masqué — la pondération n'est publiée que par les avis européens TED eForms, et la Cour des comptes n'en a aucun sur ce périmètre (chiffrée quand l'acheteur la publie, ex. Région Île-de-France : prix/coût 50 % — qualité 50 %) ;
 - couverture affichée à chaque ligne, jamais un 100% de façade sur l'ensemble (89% global, tiré vers le bas par la pondération à 0%).
 
 ### B. La fiche de faits JSON sous-jacente (chaque chiffre tracé à sa source)

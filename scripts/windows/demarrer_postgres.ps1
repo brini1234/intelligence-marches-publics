@@ -8,15 +8,17 @@
 #
 # Usage :
 #   powershell -ExecutionPolicy Bypass -File scripts\windows\demarrer_postgres.ps1
-# Variables optionnelles : PGSQL_BIN, PGSQL_DATA (chemins par défaut ci-dessous).
+# Variables optionnelles : PGSQL_BIN, PGSQL_DATA (chemins par défaut ci-dessous),
+# PGPORT (5432 par défaut ; doit correspondre au port du postgresql.conf de PGSQL_DATA).
 
 $bin  = if ($env:PGSQL_BIN)  { $env:PGSQL_BIN }  else { Join-Path $env:USERPROFILE "pgsql16\extracted\pgsql\bin" }
 $data = if ($env:PGSQL_DATA) { $env:PGSQL_DATA } else { Join-Path $env:USERPROFILE "pgsql16\data" }
 $log  = Join-Path (Split-Path $data -Parent) "logfile.log"
+$port = if ($env:PGPORT) { $env:PGPORT } else { "5432" }
 
-& (Join-Path $bin "pg_isready.exe") -h localhost -p 5432 -q
+& (Join-Path $bin "pg_isready.exe") -h localhost -p $port -q
 if ($LASTEXITCODE -eq 0) {
-    Write-Output "PostgreSQL accepte déjà les connexions sur localhost:5432."
+    Write-Output "PostgreSQL accepte déjà les connexions sur localhost:$port."
     exit 0
 }
 
@@ -26,4 +28,4 @@ if ($LASTEXITCODE -ne 0) {
     Write-Output "Échec du démarrage — voir le journal : $log"
     exit 1
 }
-& (Join-Path $bin "pg_isready.exe") -h localhost -p 5432
+& (Join-Path $bin "pg_isready.exe") -h localhost -p $port

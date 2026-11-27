@@ -21,8 +21,8 @@ def test_bloc_de_decision_gere_famille_sans_aucun_montant_publie():
     # retrouver un montant sur un périmètre plus large — la ligne
     # "Fourchette de prix" doit alors être correctement formatée (pas
     # planter), pas nécessairement rester "non disponible". La ligne
-    # "Pondération de l'acheteur" contient toujours "non disponible"
-    # (aucune source connectée ne la fournit) : on vise explicitement la
+    # "Pondération de l'acheteur" peut aussi contenir "non disponible"
+    # (acheteur sans avis TED eForms pondéré) : on vise explicitement la
     # ligne fourchette de prix pour ne pas se reposer dessus par erreur.
     lignes = construire_bloc_de_decision("13000208200043", "72267000", "TEST")
     assert len(lignes) <= 10

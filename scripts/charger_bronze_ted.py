@@ -32,6 +32,17 @@ from connectors.ted import exporter_perimetre_complet
 from db.connection import get_engine
 
 
+def inserer_criteres(connexion, publication_number: str, criteres: list[dict]) -> int:
+    """Ajoute les critères d'attribution d'un avis à bronze_ted_criteres
+    (append-only, comme tout le bronze). Retourne le nombre de lignes."""
+    for critere in criteres:
+        connexion.execute(text("""
+            INSERT INTO bronze_ted_criteres (publication_number, rang, type_critere, poids, nature_poids)
+            VALUES (:publication_number, :rang, :type_critere, :poids, :nature_poids)
+        """), {"publication_number": publication_number, **critere})
+    return len(criteres)
+
+
 def charger_bronze_ted():
     engine = get_engine()
 
@@ -45,6 +56,10 @@ def charger_bronze_ted():
             # bronze est intégralement en TEXT (donnée brute) ; "montant" est
             # le seul champ non-string renvoyé par connectors/ted.py.
             notice = {**notice, "montant": str(notice["montant"]) if notice["montant"] is not None else None}
+            # Critères d'attribution eForms : table bronze dédiée (cf.
+            # db/migration_006_criteres_attribution.sql et
+            # scripts/charger_criteres_ted.py).
+            inserer_criteres(connexion, notice["publication_number"], notice.pop("criteres", []))
             connexion.execute(text("""
                 INSERT INTO bronze_ted_notices (
                     publication_number, notice_identifier, publication_date,

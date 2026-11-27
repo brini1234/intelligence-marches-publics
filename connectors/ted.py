@@ -53,6 +53,11 @@ CHAMPS = [
     "winner-name", "winner-country", "winner-identifier",
     "classification-cpv", "total-value", "notice-title",
     "procedure-type",
+    # Critères d'attribution eForms (ajout du 27/11/2026, cf.
+    # db/migration_006_criteres_attribution.sql) : BT-539 type, BT-541
+    # poids, BT-5421 nature du poids. Listes à plat, tous lots confondus.
+    "award-criterion-type-lot", "award-criterion-number-lot",
+    "award-criterion-number-weight-lot",
 ]
 
 TAILLE_PAGE = 250
@@ -158,6 +163,36 @@ def _code_cpv_du_perimetre(identifiants_cpv: list[str], prefixe_cpv: str | None)
     return next((c for c in identifiants_cpv if c.startswith(prefixe_cpv)), identifiants_cpv[0])
 
 
+def _extraire_criteres(brute: dict) -> list[dict]:
+    """
+    Critères d'attribution d'un avis eForms, dans l'ordre publié.
+
+    Vérifié en direct le 27/11/2026 sur des avis CPV 72 France : les trois
+    champs sont des listes parallèles à plat (un élément par critère, lots
+    répétés à la suite), ex. avis 308-2026 : types ["quality", "price",
+    "quality", "price"], poids ["70", "30", "70", "30"], nature ["poi-exa",
+    ...]. Elles ne sont pas toujours de même longueur : certains avis
+    publient les types sans aucun poids (le poids n'est alors que dans le
+    libellé libre, jamais interprété ici). Un poids n'est associé à un type
+    que si les listes ont la même longueur — sinon le type est gardé sans
+    poids plutôt que d'apparier au hasard.
+    """
+    types = brute.get("award-criterion-type-lot") or []
+    poids = brute.get("award-criterion-number-lot") or []
+    natures = brute.get("award-criterion-number-weight-lot") or []
+    poids_alignes = len(poids) == len(types)
+    natures_alignees = len(natures) == len(types)
+    return [
+        {
+            "rang": i,
+            "type_critere": type_critere,
+            "poids": poids[i] if poids_alignes else None,
+            "nature_poids": natures[i] if natures_alignees else None,
+        }
+        for i, type_critere in enumerate(types)
+    ]
+
+
 def _normaliser_notice(brute: dict, prefixe_cpv: str) -> dict:
     identifiants_cpv = brute.get("classification-cpv") or []
     return {
@@ -174,6 +209,7 @@ def _normaliser_notice(brute: dict, prefixe_cpv: str) -> dict:
         "montant": brute.get("total-value"),
         "objet": _premiere_valeur_multilingue(brute.get("notice-title")),
         "procedure_type": brute.get("procedure-type"),
+        "criteres": _extraire_criteres(brute),
     }
 
 

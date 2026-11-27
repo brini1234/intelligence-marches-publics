@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\demarrer_postgres.ps1
 # attendu : "PostgreSQL accepte déjà les connexions sur localhost:5432." (ou démarrage)
 $env:PYTHONIOENCODING = "utf-8"
 venv\Scripts\python.exe -m pytest tests/ -q
-# attendu : 97 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
+# attendu : 103 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
 venv\Scripts\python.exe scripts\harnais_evaluation.py
 # attendu : Résultat : 11/11
 ```
@@ -80,7 +80,7 @@ Rapport détaillé : sortie/rapport.md
 - ligne 2 : *« sortant probable »* avec une confiance, jamais *« le sortant est »* ;
 - ligne 4 : *« 3 attributions sur 11 »*, jamais une part de marché en % ;
 - ligne 5 : une fourchette, avec `n` et « indicatif », jamais un « prix du marché ». C'est la moitié centrale des montants : les DECP publient souvent le plafond d'un accord-cadre plutôt que la dépense réelle, un seul montant aberrant suffirait à fausser un min/max ;
-- ligne 6 : « non disponible », pas masqué — aucune source ouverte ne publie la pondération prix/technique ;
+- ligne 6 : « non disponible », pas masqué — la pondération n'est publiée que par les avis européens TED eForms, et la Cour des comptes n'en a aucun sur ce périmètre. Pour un acheteur qui en publie, la ligne la chiffre (ex. Région Île-de-France : « prix/coût 50 % — qualité 50 % (médiane sur 10 avis TED) ») ;
 - ligne 8 : 89 %, pas 100 % — tiré vers le bas par la ligne 6, jamais caché.
 
 **Montrer `sortie\rapport.md` dans l'éditeur (30 s)** : *« Le rapport détaillé, en complément : chaque fait avec sa provenance et sa couverture, la liste des marchés sources — on peut remonter chaque chiffre jusqu'à l'avis officiel. »*
@@ -101,8 +101,8 @@ CPV déduit de l'objet par similarité : 72500000 (5/20 marchés voisins, simila
 1. Acheteur : COUR DES COMPTES | Objet CPV : 72500000
 2. Sortant probable : GRANT THORNTON, confiance faible (couverture: 33%)
 3. Échéance estimée : 2026-12-21 (dernier marché: 2026-07-21) (couverture: 33%)
-4. Concurrents observés : CGI FRANCE (12/236 attribution(s)), ACTIMAGE CONSULTING SAS (8/236 attribution(s)), ATOS FRANCE (8/236 attribution(s)), [...] ... et 132 autre(s) concurrent(s) observé(s) (couverture: 17%)
-5. Fourchette de prix : 250 000 € — 4 158 074 € (n=260, moitié centrale des montants, indicatif) (couverture: 17%)
+4. Concurrents observés : CGI FRANCE (15/293 attribution(s)), ACTIMAGE CONSULTING SAS (8/293 attribution(s)), ATOS FRANCE (8/293 attribution(s)), [...] ... et 159 autre(s) concurrent(s) observé(s) (couverture: 17%)
+5. Fourchette de prix : 280 000 € — 3 750 000 € (n=309, moitié centrale des montants, indicatif) (couverture: 17%)
 6. Pondération de l'acheteur : non disponible (couverture: 0%)
 7. Historique : 12 marché(s) similaire(s) observé(s) — [...]
 8. COUVERTURE GLOBALE : 33%
@@ -180,11 +180,11 @@ py scripts\harnais_evaluation.py
 - Précision de détection du sortant : **6/6** sur cas connus ;
 - Couverture : mesurée et affichée par section (89 % sur le cas riche, 0 % sur les pièges) ;
 - Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **75 à 371 ms** selon le cas.
-- Et **97 tests automatisés** au vert.
+- Et **103 tests automatisés** au vert.
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)
 
-**À dire** : *« Les limites sont documentées, pas découvertes en soutenance. Une source sur six n'est pas connectée : Pappers/Infogreffe, la santé financière — API payante. La pondération acheteur n'est publiée par aucune source ouverte, d'où le 0 % affiché. Et un résidu d'homonymie — 112 entreprises françaises s'appellent « SMILE » — que le nom seul ne peut pas trancher : le système signale le doute au lieu de choisir. »*
+**À dire** : *« Les limites sont documentées, pas découvertes en soutenance. Une source sur six n'est pas connectée : Pappers/Infogreffe, la santé financière — API payante. La pondération acheteur n'est publiée que par les avis européens TED : on la chiffre pour 654 acheteurs sur 3 037, et on affiche 0 % ailleurs plutôt que de la deviner. Et un résidu d'homonymie — 112 entreprises françaises s'appellent « SMILE » — que le nom seul ne peut pas trancher : le système signale le doute au lieu de choisir. »*
 
 *« En résumé : un acheteur et un objet en entrée, un bloc de décision de 8 lignes en moins d'une seconde, chaque chiffre traçable jusqu'à sa source, et un système qui sait dire « je ne sais pas ». »*
 

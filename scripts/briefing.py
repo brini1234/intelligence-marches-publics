@@ -194,7 +194,9 @@ def construire_rapport(entree: dict, lignes_bloc: list[str], fiche: dict, synthe
           "- Concurrents observés dans les données publiques (DECP, TED), jamais une liste exhaustive.",
           "- Fourchettes de prix indicatives : les montants DECP sont souvent le plafond d'un accord-cadre, "
           "pas la dépense réelle.",
-          "- Pondération prix/technique : aucune source connectée ne la publie.", ""]
+          "- Pondération prix/technique : publiée uniquement par les avis TED eForms (marchés au-dessus "
+          "des seuils européens) ; DECP ne publie jamais les critères. Calculée sur les marchés de "
+          "l'acheteur qui la chiffrent, indicative.", ""]
     return "\n".join(r)
 
 

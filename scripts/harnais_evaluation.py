@@ -89,11 +89,20 @@ def test_bloc_de_decision_contient_les_5_elements():
 
 
 def test_couverture_est_honnete():
-    """La couverture globale ne doit jamais afficher 100% si un fait est réellement absent."""
+    """La couverture globale ne doit jamais afficher 100% si un fait est réellement absent.
+
+    Généralisé le 27/11/2026 : ce contrôle supposait que la pondération était
+    toujours absente (couverture 0) ; elle est désormais calculée depuis les
+    critères TED eForms quand l'acheteur les publie. Le contrôle porte donc
+    sur la règle elle-même : dès qu'un fait est incomplet, la couverture
+    globale reste sous 100 %, et la pondération absente vaut bien 0."""
     fiche = construire_fiche_de_faits(ACHETEUR_TEST, CPV_TEST)
+    incomplets = [f["cle"] for f in fiche["faits"] if f["couverture"] < 1.0]
     ponderation = next(f for f in fiche["faits"] if f["cle"] == "ponderation_acheteur")
-    ok = ponderation["couverture"] == 0.0 and fiche["couverture_globale"] < 1.0
-    enregistrer("Couverture honnête (pas de 100% trompeur)", ok)
+    ponderation_coherente = (ponderation["valeur"] != "non disponible") or ponderation["couverture"] == 0.0
+    ok = ponderation_coherente and (not incomplets or fiche["couverture_globale"] < 1.0)
+    enregistrer("Couverture honnête (pas de 100% trompeur)", ok,
+                f"faits incomplets : {incomplets}, couverture globale {fiche['couverture_globale']}")
 
 
 def test_bloc_de_decision_respecte_le_format():

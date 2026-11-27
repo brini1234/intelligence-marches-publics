@@ -428,7 +428,7 @@ Cette section documente une vérification totale du dépôt, demandée explicite
 - **Pydantic/JSON Schema non utilisés** (sujet, section 9) — reconfirmé par `grep` sur `requirements.txt` et l'ensemble de `scripts/`/`connectors/` le 31/08/2026 : toujours aucune occurrence.
 - **BOAMP et Pappers/Infogreffe non connectés** (sujet, section 3) — reconfirmé par `grep` sur `connectors/` : toujours seulement `decp.py`, `sirene.py`, `ted.py`, `web_ouvert.py`.
 - *Mise à jour du 04/11/2026 : deux de ces écarts sont depuis levés — Pydantic/JSON Schema sont utilisés (`scripts/schemas.py`, `schema/fiche_de_faits.schema.json`, `schema/bloc_de_decision.schema.json`, validation systématique de chaque fiche et de chaque bloc) et BOAMP est connecté (`connectors/boamp.py`, recoupement seul). Restent : Pappers/Infogreffe (API payante) et la pondération acheteur (aucune source ne la publie).*
-- **Pondération acheteur** — toujours `"non disponible"` par construction, aucune source connectée ne la publie.
+- **Pondération acheteur** — toujours `"non disponible"` par construction, aucune source connectée ne la publie. *Levé le 27/11/2026 : calculée depuis les critères d'attribution TED eForms (section 26).*
 - Ces trois écarts demandent soit une nouvelle source de données (BOAMP, Pappers, RC/CCTP), soit une refonte structurelle des sorties (Pydantic) — un travail de nature différente d'une vérification/correction, hors périmètre de cette passe.
 
 **Conclusion** : comme aux sections 9-14, cette vérification a porté sur une ré-exécution effective, pas déclarative. Elle a trouvé et corrigé deux échecs transitoires de tests (aléas réseau externes, jamais des bugs de logique), un message de sortie devenu faux après un commit non suivi de mise à jour documentaire, et une précision de résolution d'identité en réalité meilleure que ce que la documentation affichait — 92% global, la cible du sujet (>90%) étant désormais atteinte sans exclure l'homonymie. Rien trouvé qui remette en cause un résultat déjà publié dans les sections 1 à 14.
@@ -704,18 +704,42 @@ Relecture section par section du sujet contre le code, puis ré-exécution sur l
 
 | Vérification | Résultat |
 |---|---|
-| `pytest tests/` | **97 passed, 4 skipped** (2 failed avant les correctifs 3 et 4) |
+| `pytest tests/` | **97 passed, 4 skipped** (2 failed avant les correctifs 3 et 4 ; 103 après l'ajout de la section 26) |
 | `python scripts/harnais_evaluation.py` | **11/11** |
 | `python scripts/mesurer_precision_resolution.py` | **92 %** (36/39), 100 % hors homonymie (33/33) |
 | `python scripts/mesurer_precision_sortant.py` | **6/6 (100 %)**, 1 cas exclu, confiance 7/7 |
 | `python scripts/verification_finale_sirene.py` | **8/8** |
 | `python scripts/mesurer_cout_latence_briefing.py` | 0,00 EUR ; latence médiane 72 à 371 ms |
 | `python scripts/mesurer_couverture_sections.py` | 0,89 (Cour des comptes), 0,00 (UGAP, acheteur inconnu) |
-| Briefings du script de démonstration | sorties identiques à `docs/script_demonstration_10min.md` |
+| Briefings du script de démonstration | démo n°1 (Cour des comptes / 72220000), Île-de-France en texte libre et pièges : sorties identiques. *Rectificatif (section 26) : la démo n°2 (Cour des comptes, objet libre) n'avait pas été relancée ; ses concurrents et sa fourchette ont changé avec les nouvelles données.* |
 
 Documentation et slides (`docs/slides/`) mises à jour avec les volumes et latences du jour. L'artefact Slides de référence sur claude.ai n'a pas été modifié : ses slides 5 (pipeline) et 11 (métriques) affichent encore les chiffres du 04/11.
 
 **Constaté, non corrigé** : 1 419 entreprises gold sans aucune attribution (1 421 avant le rebuild — antérieur, non causé par celui-ci). `construire_gold_marches.py` ajoute sans jamais retirer, et sa détection d'obsolescence ne couvre que `marches` ; aucune de ces entreprises n'a de marché dans le périmètre gold actuel. Sans effet sur les briefings (les concurrents viennent d'une jointure sur `attributions`), mais à nettoyer avant toute statistique sur la table `entreprises` elle-même.
+
+## 26. Pondération de l'acheteur depuis TED eForms, et démarrage de PostgreSQL vérifié (27/11/2026)
+
+**Pourquoi ce chantier.** Après la section 25, deux points restaient prioritaires au regard du sujet et de la soutenance. (1) Le seul élément du bloc de décision jamais renseigné : la ligne 6 « Pondération de l'acheteur » affichait toujours « non disponible » (couverture 0 %), alors que le sujet (section 1) en fait une des quatre questions du commercial — « comment l'acheteur pondère ses critères (prix contre valeur technique) ». La documentation affirmait qu'« aucune source ouverte ne la publie » : c'était inexact. (2) Le risque le plus concret pour la démonstration : `scripts/windows/demarrer_postgres.ps1` n'avait jamais été exécuté sur un serveur arrêté (section 23, « non vérifié »), or c'est exactement la situation après un redémarrage du PC.
+
+**1. Démarrage de PostgreSQL.** Le serveur réel refuse toujours l'arrêt depuis cette session (`pg_ctl stop` : « Operation not permitted », serveur lancé dans un autre contexte Windows) — non forcé. Le script ne testait que le port 5432 en dur : port rendu paramétrable (`PGPORT`, 5432 par défaut, usage normal inchangé), puis vérifié sur un cluster PostgreSQL 16.15 jetable (`initdb` dans un dossier temporaire, port 5433) : serveur arrêté → démarré, acceptant les connexions (`exit 0`) ; relance → « accepte déjà les connexions » (`exit 0`, idempotent) ; cluster arrêté et supprimé ensuite. Sur la vraie base, comportement inchangé. Reste non couvert : un `postmaster.pid` obsolète après arrêt brutal du PC (`pg_ctl` le gère normalement, non provoqué ici).
+
+**2. Source : critères d'attribution TED eForms.** Vérifié en direct sur l'API Search v3 : les champs `award-criterion-type-lot` (BT-539 : `price`, `cost`, `quality`), `award-criterion-number-lot` (BT-541 : poids) et `award-criterion-number-weight-lot` (BT-5421 : `per-exa` pourcentage, `poi-exa` points, `dec-exa` fraction, `ord-imp` ordre d'importance) sont acceptés et renseignés (ex. avis 308-2026 : qualité 70 / prix 30 en points ; 999-2026 : qualité 50 + 20 / prix 30 en pourcentage). Ce sont des listes parallèles à plat, tous lots à la suite, pas toujours de même longueur (avis 1083-2026 : types publiés, poids seulement dans le libellé libre).
+
+**3. Conception.**
+- *Bronze dédié* (`bronze_ted_criteres`, migration 006) plutôt qu'une réinsertion dans `bronze_ted_notices` : un rechargement filtré CPV 72 y aurait créé une version plus récente des avis avec un code CPV choisi autrement (`_code_cpv_du_perimetre` retient le premier code « 72 » au lieu du premier de la liste), et le prochain rebuild silver aurait fait entrer ou sortir des marchés de gold sans raison métier. Pas de rebuild silver nécessaire.
+- *Connecteur* (`connectors/ted.py::_extraire_criteres`) : un poids n'est associé à un type que si les listes ont la même longueur, jamais apparié au hasard. Le chargement TED complet alimente désormais aussi `bronze_ted_criteres` ; `scripts/charger_criteres_ted.py` complète les avis antérieurs par un passage ciblé CPV 72 (4 233 avis, ~17 pages au lieu de ~410).
+- *Gold* (`criteres_attribution`, `scripts/construire_gold_criteres.py`) : table dérivée reconstruite à chaque exécution, version bronze la plus récente, marchés gold uniquement.
+- *Calcul* (`scripts/fiche_de_faits.py::_ponderation_acheteur`, déterministe) : part de prix + coût par avis, puis médiane et étendue sur tous les marchés de l'acheteur. Un avis n'est retenu que si tous ses critères ont un poids, une seule nature proportionnelle, une somme positive. `cost` (coût du cycle de vie) est regroupé avec `price` face à `quality`, et l'affichage le dit (« prix/coût »). Couverture `min(1, n/5)`. La provenance cite les uid des avis. Toujours l'acheteur d'origine, jamais les acheteurs comparables de l'agent d'expansion.
+
+**4. Résultats.** 3 695 avis sur 4 233 publient des critères, 2 652 au moins un poids ; en gold, 8 301 critères sur 2 429 des 2 831 marchés TED, 1 631 à pondération exploitable. **654 acheteurs sur 3 037 (22 %)** obtiennent une pondération, ce qui couvre **55 % des marchés gold** (les gros acheteurs publient davantage au-dessus des seuils européens) ; 86 ont au moins 5 avis. Médiane des parts du prix : 40 % ; 149 avis au prix seul (100 %), gardés : c'est un vrai signal d'achat. Vérifié à la main : l'avis 999-2026 en base reproduit exactement la réponse brute de l'API. Exemples : Région Île-de-France « prix/coût 50 % — qualité 50 % (médiane sur 10 avis TED, prix entre 40 et 60 %) », couverture globale du briefing 29 % → 40 % ; Ministère de l'Éducation nationale 30 % (30 avis, étendue 18 à 100 %). La Cour des comptes garde « non disponible » : ses marchés sur ce périmètre sont sous les seuils européens, absents de TED — limite affichée, pas masquée.
+
+**5. Porte de vérification et harnais.** Aucune modification de la porte : elle extrait déjà nombres et mots des valeurs texte de la fiche ; un poids inventé (« prix/coût 13 % ») est rejeté (test dédié). Le contrôle « couverture honnête » du harnais supposait la pondération toujours à 0 : généralisé à la règle elle-même (dès qu'un fait est incomplet, couverture globale sous 100 %). Toujours 11/11.
+
+**6. Rectificatif sur la section 25.** Le tableau de la section 25 indiquait des sorties de démonstration identiques ; seules la démo n°1, la commande Île-de-France du guide encadrant et les pièges avaient été relancées. La démo n°2 (Cour des comptes, « audit de la sécurité des systèmes d'information ») a changé avec les nouvelles données : 15/293 attributions pour CGI au lieu de 12/236, 159 autres concurrents au lieu de 132, fourchette 280 000 € — 3 750 000 € (n=309) au lieu de 250 000 € — 4 158 074 € (n=260) ; sortant, confiance et couvertures inchangés, trace de l'agent revérifiée (0 marché exact, 12 sur « 72 », 20 acheteurs comparables NAF 84.11Z à Paris). Script de démonstration et slides corrigés.
+
+**7. Ré-exécution** : `pytest` **103 passed, 4 skipped** (6 nouveaux tests dans `tests/test_ponderation_acheteur.py`, dont les règles d'exclusion vérifiées sur des avis fictifs insérés dans une transaction annulée) ; harnais **11/11** ; latence médiane 80 à 365 ms (une requête de plus, indexée) ; coût 0,00 €. Base : 13 tables.
+
+**Non vérifié** : l'artefact Slides de référence sur claude.ai n'est toujours pas modifié ; ses slides 5 (pipeline), 7 (lecture du bloc), 8 (démo n°2), 11 (métriques) et 12 (limites) diffèrent désormais des fichiers du dépôt (`docs/slides/`), qui sont à jour.
 
 ## Annexe
 

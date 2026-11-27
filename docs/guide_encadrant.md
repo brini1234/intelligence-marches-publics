@@ -26,7 +26,7 @@ py scripts\harnais_evaluation.py
 
 Attendu :
 
-- **`97 passed, 4 skipped`** (~45 s). Les 4 `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 2 nécessitent une clé API Anthropic, non configurée.
+- **`103 passed, 4 skipped`** (~45 s). Les 4 `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 2 nécessitent une clé API Anthropic, non configurée.
 - **`Résultat : 11/11`** (~2 s) : les 5 pièges imposés par le sujet (section 8) et 6 contrôles structurels.
 
 ## 3. « Montre-moi un vrai résultat »
@@ -91,7 +91,7 @@ py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
 
 | Question | Réponse |
 |---|---|
-| Pourquoi la couverture n'est-elle pas à 100 % ? | Aucune source ouverte ne publie la pondération prix/technique : affichée à 0 % plutôt que cachée. |
+| Pourquoi la couverture n'est-elle pas à 100 % ? | La pondération prix/technique n'est publiée que par les avis européens TED eForms : chiffrée pour 654 acheteurs sur 3 037 (55 % des marchés), affichée à 0 % ailleurs plutôt que cachée. La Cour des comptes n'en publie aucune sur ce périmètre. |
 | Cette échéance est déjà passée (ex. Région Île-de-France : 2026-07-15) | C'est une estimation (date de notification + durée). Passée, elle signale un marché renouvelé dont l'attribution n'est pas encore publiée, ou en cours de relance. Le système affiche d'ailleurs une confiance faible. |
 | Pourquoi la fourchette n'est-elle pas un min–max ? | Les DECP publient souvent le plafond d'un accord-cadre, ou un montant symbolique à 1 € : à partir de 5 marchés, la moitié centrale des montants (1er–3e quartile) est plus représentative. Avant ce correctif, un vrai briefing affichait « 1 € — 200 000 000 € ». |
 | D'où viennent les concurrents ? | D'une jointure SQL sur le SIREN officiel (attributions ↔ entreprises), jamais d'un modèle de langage. |

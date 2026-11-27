@@ -44,6 +44,98 @@ MAX_CONCURRENTS_AFFICHES = 10
 SEUIL_FOURCHETTE_CENTRALE = 5
 CLES_METADONNEES_PRIX = {"fourchette_prix_nb_marches", "fourchette_prix_methode"}
 
+# Pondération de l'acheteur (ajout du 27/11/2026) : critères d'attribution
+# TED eForms (table criteres_attribution, cf.
+# db/migration_006_criteres_attribution.sql). Seules les natures de poids
+# chiffrées et proportionnelles sont exploitables : pourcentage, points et
+# fraction décimale exacts (la part du prix est un rapport, indépendant de
+# l'échelle). "ord-imp" (ordre d'importance) n'a pas de poids.
+NATURES_POIDS_EXPLOITABLES = ("per-exa", "poi-exa", "dec-exa")
+# eForms distingue "price" et "cost" (coût du cycle de vie) : tous deux
+# relèvent du critère financier face à "quality" (sujet, section 1 : "prix
+# contre valeur technique").
+TYPES_CRITERE_FINANCIER = ("price", "cost")
+# Couverture de la section : taille d'échantillon, même seuil que la
+# fourchette de prix centrale — un seul avis ne donne jamais une certitude.
+SEUIL_AVIS_PONDERATION = 5
+MAX_UIDS_PROVENANCE = 5
+
+
+def _ponderation_acheteur(siret_acheteur: str, connexion) -> dict | None:
+    """
+    Part du critère financier (prix + coût) dans la pondération publiée par
+    l'acheteur, calculée avis par avis puis résumée (médiane, étendue).
+
+    Périmètre : tous les marchés gold de l'acheteur (habitude décisionnelle
+    de l'acheteur, sujet section 2), pas seulement la famille CPV du
+    sortant, trop étroite pour ce signal. Un avis n'est retenu que si tous
+    ses critères ont un poids, dans une seule nature exploitable, de somme
+    positive — un avis mêlant points et pourcentages (lots hétérogènes)
+    est écarté plutôt que mal additionné. Retourne None sans avis
+    exploitable.
+    """
+    from sqlalchemy import text
+    lignes = connexion.execute(text("""
+        SELECT c.uid_marche,
+               100 * SUM(c.poids) FILTER (WHERE c.type_critere = ANY(:financiers)) / SUM(c.poids)
+        FROM criteres_attribution c
+        JOIN marches m ON m.uid = c.uid_marche
+        WHERE m.siret_acheteur = :siret
+        GROUP BY c.uid_marche
+        HAVING COUNT(c.poids) = COUNT(*)
+           AND COUNT(DISTINCT c.nature_poids) = 1
+           AND bool_and(c.nature_poids = ANY(:natures))
+           AND SUM(c.poids) > 0
+        ORDER BY c.uid_marche
+    """), {
+        "siret": siret_acheteur,
+        "financiers": list(TYPES_CRITERE_FINANCIER),
+        "natures": list(NATURES_POIDS_EXPLOITABLES),
+    }).fetchall()
+    if not lignes:
+        return None
+    parts = [float(part or 0) for _, part in lignes]
+    return {
+        "uids": [uid for uid, _ in lignes],
+        "mediane": round(statistics.median(parts)),
+        "min": round(min(parts)),
+        "max": round(max(parts)),
+    }
+
+
+def _fait_ponderation(siret_acheteur: str, connexion) -> dict:
+    ponderation = _ponderation_acheteur(siret_acheteur, connexion)
+    if ponderation is None:
+        return {
+            "cle": "ponderation_acheteur",
+            "valeur": "non disponible",
+            "provenance": (
+                "aucun avis TED eForms de cet acheteur ne publie de pondération chiffrée "
+                "(DECP ne publie jamais les critères)"
+            ),
+            "couverture": 0.0,
+        }
+    n = len(ponderation["uids"])
+    prix = ponderation["mediane"]
+    if n == 1:
+        detail = "1 avis TED, indicatif"
+    elif ponderation["min"] == ponderation["max"]:
+        detail = f"identique sur {n} avis TED, indicatif"
+    else:
+        detail = (f"médiane sur {n} avis TED, prix entre {ponderation['min']} "
+                  f"et {ponderation['max']} %, indicatif")
+    uids_cites = ponderation["uids"][:MAX_UIDS_PROVENANCE]
+    reste = n - len(uids_cites)
+    return {
+        "cle": "ponderation_acheteur",
+        "valeur": f"prix/coût {prix} % — qualité {100 - prix} % ({detail})",
+        "provenance": (
+            "critères d'attribution TED eForms (BT-539 type, BT-541 poids), tous marchés "
+            f"de l'acheteur : {', '.join(uids_cites)}" + (f" et {reste} autre(s)" if reste else "")
+        ),
+        "couverture": round(min(1.0, n / SEUIL_AVIS_PONDERATION), 2),
+    }
+
 
 def _valider(fiche: dict) -> dict:
     """
@@ -78,7 +170,8 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
     """
     Transforme un résultat de détection du sortant en fiche de faits JSON,
     conforme au bloc de décision exigé : sortant, concurrents, fourchette de
-    prix, pondération de l'acheteur (non couverte), couverture globale.
+    prix, pondération de l'acheteur (critères TED eForms, quand publiés),
+    couverture globale.
     """
     # Piège du sujet (section 8) : "marché passé par une centrale d'achat ->
     # limite de couverture signalée". Vérifié EN PREMIER et INCONDITIONNELLEMENT
@@ -267,6 +360,11 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
         couverture_prix = round(couverture_prix * 0.5, 2)
         couverture_concurrents = round(couverture_concurrents * 0.5, 2)
 
+    # Toujours l'acheteur d'origine, jamais les acheteurs comparables de
+    # l'agent d'expansion : c'est l'habitude de CET acheteur qui est décrite.
+    with engine.connect() as connexion:
+        fait_ponderation = _fait_ponderation(siret_acheteur, connexion)
+
     faits = [
         {
             "cle": "titulaire_actuel",
@@ -349,12 +447,7 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
             "provenance": f"quartiles à partir de {SEUIL_FOURCHETTE_CENTRALE} marchés, min/max en dessous",
             "couverture": couverture_prix,
         },
-        {
-            "cle": "ponderation_acheteur",
-            "valeur": "non disponible",
-            "provenance": "aucune source connectée ne publie les critères de pondération prix/technique",
-            "couverture": 0.0,
-        },
+        fait_ponderation,
     ]
 
     # Trace de l'agent d'expansion (sujet, section 8 : le harnais doit pouvoir
