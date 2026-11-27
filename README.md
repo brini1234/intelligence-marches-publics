@@ -164,8 +164,8 @@ Périmètre gold : services informatiques (CPV 72xxxxxx), France, marchés notif
 | acheteurs | 3 037 | gold — acheteurs ayant au moins un marché dans le périmètre CPV72 |
 | marches | 33 195 (30 364 DECP + 2 831 TED) | gold — périmètre CPV72xxxxxx, moins 406 marchés sans acheteur exploitable et 611 doublons inter-sources flagués |
 | attributions | 31 922 | gold |
-| entreprises | 7 779 | gold |
-| etablissements | 9 287 | gold |
+| entreprises | 6 360 | gold — titulaires ayant au moins une attribution (1 419 sans attribution retirées le 27/11/2026) |
+| etablissements | 7 834 | gold |
 | sirene_stock_unite_legale | 29 803 585 | référentiel SIRENE |
 | sirene_stock_etablissement | 43 700 154 | référentiel SIRENE |
 

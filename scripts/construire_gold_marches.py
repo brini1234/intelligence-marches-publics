@@ -182,6 +182,18 @@ def construire_gold_marches():
                   AND sm.siret_acheteur IS NOT NULL AND sm.doublon_probable_de IS NULL
             )
         """)).scalar()
+        # Même principe pour `entreprises` (ajout du 27/11/2026) : la table
+        # est elle aussi alimentée en ajout pur, et un titulaire dont tous
+        # les marchés ont disparu de gold (changement de format d'uid,
+        # doublon inter-sources, correction de résolution) y restait
+        # indéfiniment — 1 419 lignes constatées le 27/11/2026, gonflant le
+        # nombre d'entreprises affiché sans aucun effet sur les briefings
+        # (concurrents et sortant passent toujours par `attributions`).
+        # Comptage seulement, comme pour les marchés ci-dessus.
+        nb_entreprises_sans_attribution = connexion.execute(text("""
+            SELECT COUNT(*) FROM entreprises e
+            WHERE NOT EXISTS (SELECT 1 FROM attributions a WHERE a.siren_titulaire = e.siren)
+        """)).scalar()
 
     def fr(n: int) -> str:
         # Séparateur de milliers sur le nombre seul, jamais sur les
@@ -203,6 +215,10 @@ def construire_gold_marches():
         print(f"  ⚠️  {nb_marches_obsoletes} marché(s) gold ne correspondent plus à silver "
               "(ajout pur ci-dessus, jamais de suppression) — nettoyage manuel recommandé "
               "(backup horodaté + confirmation, cf. README) avant toute mesure de précision.")
+    if nb_entreprises_sans_attribution:
+        print(f"  ⚠️  {fr(nb_entreprises_sans_attribution)} entreprise(s) gold sans aucune attribution "
+              "(titulaires de marchés sortis de gold) — sans effet sur les briefings, mais "
+              "fausse le nombre d'entreprises : nettoyage manuel recommandé (backup + confirmation, cf. README).")
 
 
 if __name__ == "__main__":
