@@ -84,14 +84,18 @@ def test_appel_llm_transmet_le_modele_haiku_exact():
     # constante) — vérifie ce qui est réellement envoyé à l'API.
     client = _FakeClient(["texte quelconque, peu importe ici"])
     verbaliser_via_llm(FICHE_RICHE, client=client)
-    assert client.messages.kwargs_appels[0]["model"] == "claude-haiku-4-5"
+    assert client.messages.kwargs_appels[0]["model"] == "claude-haiku-5-5"
+    assert client.messages.kwargs_appels[0]["output_config"] == {"effort": "low"}
+    # Aucun paramètre rejeté par Claude Haiku 5.5 (guide de migration).
+    for interdit in ("temperature", "top_p", "top_k", "thinking"):
+        assert interdit not in client.messages.kwargs_appels[0]
 
 
 @pytest.mark.skipif(not os.environ.get("ANTHROPIC_API_KEY"), reason="ANTHROPIC_API_KEY non configurée")
 def test_modele_haiku_existe_reellement_sur_l_api_anthropic():
     # Vérification la plus forte possible sur le nom de modèle : interroge
     # directement l'API Models d'Anthropic plutôt que de faire confiance à
-    # une table mise en cache. Si "claude-haiku-4-5" n'existe pas ou plus
+    # une table mise en cache. Si "claude-haiku-5-5" n'existe pas ou plus
     # côté API, ce test échoue avec l'erreur réelle de l'API (404 ou
     # équivalent), pas une supposition.
     from scripts.verbaliser_llm import MODELE_LLM
@@ -160,6 +164,32 @@ def test_refus_du_modele_replie_gracieusement():
     client = _FakeClient([_FakeReponse("", stop_reason="refusal")])
     texte = verbaliser_via_llm(FICHE_RICHE, client=client)
     assert texte == verbaliser(FICHE_RICHE)
+
+
+class _FakeBlocReflexion:
+    # Bloc thinking de Claude Haiku 5.5 : texte omis par défaut.
+    type = "thinking"
+    thinking = ""
+
+
+def test_reponse_sans_texte_replie_sur_le_gabarit_et_jamais_un_texte_vide():
+    # Correctif du 28/11/2026 : réponse coupée par max_tokens après un bloc
+    # de réflexion, sans aucun bloc texte. Un texte vide passait la porte
+    # de vérification (ni nombre ni nom à contrôler) : briefing livré vide.
+    reponse = _FakeReponse("", stop_reason="max_tokens")
+    reponse.content = [_FakeBlocReflexion()]
+    texte = verbaliser_via_llm(FICHE_RICHE, client=_FakeClient([reponse]))
+    assert texte == verbaliser(FICHE_RICHE)
+    assert texte.strip()
+
+
+def test_bloc_de_reflexion_en_tete_est_ignore_au_profit_du_texte():
+    # Claude Haiku 5.5 peut commencer sa réponse par un bloc thinking :
+    # le texte est lu par type, jamais par position.
+    texte_valide = verbaliser(FICHE_RICHE)
+    reponse = _FakeReponse(texte_valide)
+    reponse.content = [_FakeBlocReflexion()] + reponse.content
+    assert verbaliser_via_llm(FICHE_RICHE, client=_FakeClient([reponse])) == texte_valide
 
 
 def test_sans_cle_api_replie_gracieusement(monkeypatch):

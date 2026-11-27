@@ -20,8 +20,17 @@ Ce module ajoute ce cycle sans jamais changer la garantie déjà en place :
        que scripts/agent_enrichissement_web.py, jamais un texte invalide
        livré, jamais un crash.
 
-Modèle : claude-haiku-4-5 (1 $/5 $ par million de tokens in/out, le moins
-cher de la gamme Claude actuelle — cf. skill claude-api). Choix corrigé le
+Modèle : claude-haiku-5-5 depuis le 28/11/2026 (0,10 $/0,50 $ par million
+de tokens in/out sous 100K tokens de prompt, le Haiku actuel, dix fois
+moins cher que claude-haiku-4-5, toujours servi mais de la génération
+précédente — cf. skill claude-api, guide de migration vers Claude Haiku
+5.5). La requête n'utilisait aucune des ruptures de ce guide (pas de
+budget de réflexion, pas de temperature/top_p/top_k, pas de prefill — la
+conversation finit toujours par un tour utilisateur). Deux adaptations :
+la réflexion étant active par défaut sur ce modèle, `effort: "low"` la
+réduit au minimum pour cette reformulation fermée, et MAX_TOKENS_REPONSE
+laisse la place à la réflexion, qui compte dans max_tokens. Historique :
+claude-haiku-4-5 (1 $/5 $) jusqu'au 27/11/2026. Choix corrigé le
 01/09/2026 : la première version de ce fichier utilisait claude-opus-5 par
 défaut de la skill claude-api ("ALWAYS use claude-opus-5 unless the user
 explicitly names a different model"), appliqué sans le confronter à la
@@ -30,10 +39,7 @@ tâche confiée au modèle est volontairement étroite et fermée : reformuler
 une fiche de faits DÉJÀ validée selon un gabarit de phrase fixe, sans
 raisonnement, sans recherche, sans décision — exactement le type de tâche
 que le sujet (section 9) qualifie de "budget précisé au démarrage", pas
-un cas justifiant le modèle le plus capable. Pas de paramètre `effort` ici
-: Haiku 4.5 ne le supporte pas (erreur documentée dans la skill claude-api
-pour les modèles antérieurs à la génération 4.6) — le seul levier de coût
-disponible sur ce modèle est le choix du modèle lui-même, déjà fait.
+un cas justifiant le modèle le plus capable.
 
 Nuance assumée, pas mesurée : au moment d'écrire ce fichier, aucune
 mesure comparative coût/latence Opus vs Haiku n'existe encore sur ce
@@ -56,9 +62,13 @@ load_dotenv()
 from scripts.verbaliser import verbaliser
 from scripts.verification_mecanique import verifier_texte
 
-MODELE_LLM = "claude-haiku-4-5"
+MODELE_LLM = "claude-haiku-5-5"
+# Reformulation fermée selon un gabarit : réflexion minimale.
+EFFORT_LLM = "low"
 MAX_TENTATIVES = 3
-MAX_TOKENS_REPONSE = 1024
+# La réflexion (active par défaut sur Claude Haiku 5.5) compte dans
+# max_tokens : marge pour elle en plus de la phrase du gabarit.
+MAX_TOKENS_REPONSE = 4096
 
 GABARIT_STRICT = (
     "Titulaire actuel probable : [titulaire_actuel] (dernier marché notifié "
@@ -133,6 +143,7 @@ def verbaliser_via_llm(fiche: dict, client=None) -> str:
                 max_tokens=MAX_TOKENS_REPONSE,
                 system=SYSTEM_PROMPT,
                 messages=messages,
+                output_config={"effort": EFFORT_LLM},
             )
         except (anthropic.APIConnectionError, anthropic.RateLimitError,
                 anthropic.APIStatusError, anthropic.AuthenticationError):
@@ -144,6 +155,12 @@ def verbaliser_via_llm(fiche: dict, client=None) -> str:
             return verbaliser(fiche)
 
         texte = _extraire_texte(reponse)
+        # Correctif du 28/11/2026 : un texte vide (réponse coupée par
+        # max_tokens, ou sans bloc texte) ne contient ni nombre ni nom, donc
+        # passait la porte de vérification — le briefing aurait été livré
+        # vide. Repli déterministe, comme pour tout autre échec de l'appel.
+        if not texte or reponse.stop_reason == "max_tokens":
+            return verbaliser(fiche)
         resultat = verifier_texte(texte, fiche)
         if resultat["valide"]:
             return texte

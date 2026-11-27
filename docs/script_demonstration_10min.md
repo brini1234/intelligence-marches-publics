@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\demarrer_postgres.ps1
 # attendu : "PostgreSQL accepte déjà les connexions sur localhost:5432." (ou démarrage)
 $env:PYTHONIOENCODING = "utf-8"
 venv\Scripts\python.exe -m pytest tests/ -q
-# attendu : 103 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
+# attendu : 105 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
 venv\Scripts\python.exe scripts\harnais_evaluation.py
 # attendu : Résultat : 11/11
 ```
@@ -180,7 +180,7 @@ py scripts\harnais_evaluation.py
 - Précision de détection du sortant : **6/6** sur cas connus ;
 - Couverture : mesurée et affichée par section (89 % sur le cas riche, 0 % sur les pièges) ;
 - Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **75 à 371 ms** selon le cas.
-- Et **103 tests automatisés** au vert.
+- Et **105 tests automatisés** au vert.
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)
 

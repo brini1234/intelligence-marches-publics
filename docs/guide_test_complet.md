@@ -24,7 +24,7 @@ Si la connexion échoue (PostgreSQL portable, pas un service Windows) :
 ```bash
 venv\Scripts\python.exe -m pytest tests/ -q
 ```
-Attendu : `103 passed, 4 skipped`.
+Attendu : `105 passed, 4 skipped`.
 
 ```bash
 venv\Scripts\python.exe scripts/harnais_evaluation.py

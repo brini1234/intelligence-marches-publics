@@ -26,7 +26,7 @@ py scripts\harnais_evaluation.py
 
 Attendu :
 
-- **`103 passed, 4 skipped`** (~45 s). Les 4 `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 2 nécessitent une clé API Anthropic, non configurée.
+- **`105 passed, 4 skipped`** (~45 s). Les 4 `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 2 nécessitent une clé API Anthropic, non configurée.
 - **`Résultat : 11/11`** (~2 s) : les 5 pièges imposés par le sujet (section 8) et 6 contrôles structurels.
 
 ## 3. « Montre-moi un vrai résultat »
