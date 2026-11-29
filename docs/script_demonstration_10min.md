@@ -180,7 +180,7 @@ py scripts\harnais_evaluation.py
 - Précision de détection du sortant : **6/6** sur cas connus ;
 - Couverture : mesurée et affichée par section (89 % sur le cas riche, 0 % sur les pièges) ;
 - Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **75 à 371 ms** selon le cas.
-- Et **105 tests automatisés** au vert.
+- Et **106 tests automatisés** au vert.
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)
 
