@@ -47,7 +47,7 @@ py scripts\briefing.py --acheteur "region" --cpv 72000000
 py scripts\briefing.py --acheteur 23750007900312 --objet "maintenance du système d'information"
 ```
 
-Avec `--objet`, le besoin s'écrit en français, sans code CPV : le CPV est déduit par similarité et affiché comme indicatif (~11 s au premier lancement, chargement du modèle d'embeddings).
+Avec `--objet`, le besoin s'écrit en français, sans code CPV : le CPV est déduit par similarité et affiché comme indicatif (~10 s au lancement, 8 s hors ligne, chargement du modèle d'embeddings).
 
 ## 4. « Prouve que les données ne sont pas sélectionnées à la main »
 

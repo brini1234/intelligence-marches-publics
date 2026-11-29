@@ -52,7 +52,7 @@ Conseil : ne lis pas mot à mot. Apprends les idées de chaque bloc et les chiff
 
 ## Slide 7 : lecture du bloc (2:30)
 
-> Je le lis comme le ferait le commercial. Le sortant probable est **Grant Thornton**, avec une confiance élevée. Son marché se termine le **21 décembre 2026** : c'est le bon moment pour se positionner. Les concurrents à attendre sont **CTF Conseil, EY et RSM**. Et les marchés similaires se sont attribués entre **52 000 et 66 000 euros**, sur 11 marchés.
+> Je le lis comme le ferait le commercial. Le sortant probable est **Grant Thornton**, avec une confiance élevée. Son échéance est estimée au **21 décembre 2026** : une remise en concurrence est probable. Les concurrents observés sont **CTF Conseil, EY et RSM**. Et les marchés similaires se sont attribués entre **52 000 et 66 000 euros**, sur 11 marchés.
 >
 > Regardez le vocabulaire. Ligne 2 : « sortant probable », jamais « le sortant est ». Ligne 4 : « 3 attributions sur 11 », jamais un pourcentage de part de marché. Ligne 5 : une fourchette, avec le nombre de marchés et le mot « indicatif ». Ligne 6 : la pondération est « non disponible », et je le montre au lieu de le cacher. C'est pour ça que la couverture globale est de **89 %**, et pas de 100 %.
 
@@ -64,7 +64,7 @@ Conseil : ne lis pas mot à mot. Apprends les idées de chaque bloc et les chiff
 
 > Deuxième cas : le commercial ne connaît pas toujours le code CPV. Je donne simplement l'objet en français : « audit de la sécurité des systèmes d'information ».
 
-*[Lancer la commande B, et continuer à parler pendant les 11 secondes.]*
+*[Lancer la commande B, et continuer à parler pendant la dizaine de secondes de chargement.]*
 
 > Le système cherche les marchés dont l'objet ressemble le plus, et en déduit le code le plus probable, ici 72500000. C'est le seul endroit où j'utilise des vecteurs.
 >

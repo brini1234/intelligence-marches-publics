@@ -74,7 +74,7 @@ Fiche de faits : sortie/fiche.json
 Rapport détaillé : sortie/rapport.md
 ```
 
-**Lire le bloc comme le commercial (45 s)** : *« Le sortant probable est Grant Thornton, avec une confiance élevée ; son marché expire fin décembre — c'est le moment de se positionner. Les concurrents à attendre : CTF Conseil, EY, RSM. Les marchés similaires se sont attribués autour de 52 à 66 k€. »*
+**Lire le bloc comme le commercial (45 s)** : *« Le sortant probable est Grant Thornton, avec une confiance élevée ; son échéance est estimée fin décembre — une remise en concurrence approche. Les concurrents observés : CTF Conseil, EY, RSM. Les marchés similaires se sont attribués autour de 52 à 66 k€. »*
 
 **Points à commenter (45 s)** — le vocabulaire imposé par le sujet (section 2) :
 - ligne 2 : *« sortant probable »* avec une confiance, jamais *« le sortant est »* ;
@@ -87,7 +87,7 @@ Rapport détaillé : sortie/rapport.md
 
 ## 4:30 – 5:45 — Démo n°2 : entrée en texte libre, CPV mal saisi (1 min 15)
 
-**À dire en lançant (la commande met ~11 s : chargement du modèle d'embeddings — parler pendant)** : *« Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis à la source. Ici je donne juste l'objet en français. C'est le seul endroit où le projet utilise des vecteurs : rapprocher des objets de marché similaires. »*
+**À dire en lançant (la commande met ~10 s, 8 s hors ligne : chargement du modèle d'embeddings — parler pendant)** : *« Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis à la source. Ici je donne juste l'objet en français. C'est le seul endroit où le projet utilise des vecteurs : rapprocher des objets de marché similaires. »*
 
 ```powershell
 py scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"
@@ -184,7 +184,7 @@ py scripts\harnais_evaluation.py
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)
 
-**À dire** : *« Les limites sont documentées, pas découvertes en soutenance. Une source sur six n'est pas connectée : Pappers/Infogreffe, la santé financière — API payante. La pondération acheteur n'est publiée que par les avis européens TED : on la chiffre pour 654 acheteurs sur 3 037, et on affiche 0 % ailleurs plutôt que de la deviner. Et un résidu d'homonymie — 112 entreprises françaises s'appellent « SMILE » — que le nom seul ne peut pas trancher : le système signale le doute au lieu de choisir. »*
+**À dire** : *« Les limites sont documentées, pas découvertes en soutenance. Une source sur six n'est pas connectée : Pappers/Infogreffe, la santé financière — API payante. La pondération acheteur n'est publiée que par les avis européens TED : on la chiffre pour 654 acheteurs sur 3 037, et on affiche 0 % ailleurs plutôt que de la deviner. Et un résidu d'homonymie — plus de 100 entreprises françaises s'appellent « SMILE » — que le nom seul ne peut pas trancher : le système signale le doute au lieu de choisir. »*
 
 *« En résumé : un acheteur et un objet en entrée, un bloc de décision de 8 lignes en moins d'une seconde, chaque chiffre traçable jusqu'à sa source, et un système qui sait dire « je ne sais pas ». »*
 
