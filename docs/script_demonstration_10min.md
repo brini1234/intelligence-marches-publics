@@ -47,7 +47,7 @@ Les commandes ci-dessous l'utilisent (`py scripts\...`). Sans lui, remplacer `py
 
 **À dire** : *« Trois principes, tirés du sujet. Un : les faits sont calculés, jamais générés — tous les chiffres viennent de requêtes SQL sur PostgreSQL. Deux : cœur déterministe, périphérie agentique — trois agents seulement, là où la recherche est vraiment ouverte : élargir quand les données sont pauvres, enquêter sur une identité ambiguë, enrichir par le web. Trois : la couverture est un citoyen de première classe — chaque ligne affiche son taux de complétude. »*
 
-*« Côté données : DECP et TED chargés en entier, sans sélection manuelle — 3,6 millions de lignes DECP, 300 000 avis TED, tous secteurs. Nettoyés en couche silver — 1,2 million de marchés dédupliqués, identités résolues contre les 73 millions de lignes du référentiel SIRENE. Le périmètre du produit — services informatiques, CPV 72 — n'est appliqué qu'à la fin, en gold : 33 195 marchés. »*
+*« Côté données : DECP et TED chargés en entier, sans sélection manuelle — plus de 2 millions de marchés DECP et 108 000 avis TED, tous secteurs, sur trois ans. Nettoyés en couche silver — 1,2 million de marchés dédupliqués, identités résolues contre les 73 millions de lignes du référentiel SIRENE. Le périmètre du produit — services informatiques, CPV 72 — n'est appliqué qu'à la fin, en gold : 33 195 marchés. »*
 
 ## 2:00 – 4:30 — Démo n°1 : le cas central (2 min 30)
 
