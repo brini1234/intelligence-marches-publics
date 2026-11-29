@@ -57,7 +57,7 @@ def construire_bloc_de_decision(siret_acheteur: str, code_cpv: str, nom_acheteur
     n = valeurs.get("fourchette_prix_nb_marches", valeurs["nombre_marches_historique"])["valeur"]
     methode = valeurs.get("fourchette_prix_methode", {}).get("valeur")
     if prix_min is None or prix_max is None:
-        fourchette_txt = f"non disponible (n={n}, aucun montant publié sur cette famille)"
+        fourchette_txt = f"non disponible (n={n}, aucun montant exploitable publié sur cette famille)"
     else:
         methode_txt = f", {methode}" if methode else ""
         fourchette_txt = (

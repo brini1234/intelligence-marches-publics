@@ -78,8 +78,8 @@ GABARIT_STRICT = (
     "disponibles.] Fourchette de prix constatée : [<fourchette_prix_min> € à "
     "<fourchette_prix_max> € (n=<fourchette_prix_nb_marches>, "
     "<fourchette_prix_methode>, indicatif)] OU [non disponible "
-    "(n=<fourchette_prix_nb_marches>, aucun "
-    "montant publié sur cette famille)]. Pondération de l'acheteur : "
+    "(n=<fourchette_prix_nb_marches>, aucun montant exploitable "
+    "publié sur cette famille)]. Pondération de l'acheteur : "
     "[ponderation_acheteur]. Basé sur <n> marché(s) similaire(s) "
     "(couverture globale : <couverture_globale en %>)."
 )
@@ -168,11 +168,15 @@ def verbaliser_via_llm(fiche: dict, client=None) -> str:
         # Invalide : on régénère en signalant explicitement ce qui a été
         # rejeté (nombres ET noms d'entreprise), jamais un deuxième essai à
         # l'aveugle.
-        messages.append({"role": "assistant", "content": texte})
+        # Le contenu complet de la réponse est renvoyé tel quel (blocs de
+        # réflexion compris), pas seulement le texte : c'est la forme
+        # attendue par l'API pour un tour assistant rejoué.
+        messages.append({"role": "assistant", "content": reponse.content})
         messages.append({"role": "user", "content": (
             "Ce texte contient des valeurs absentes de la fiche de faits : "
             f"nombres {resultat['nombres_non_justifies']}, "
-            f"noms d'entreprise {resultat['noms_non_justifies']}. Régénère "
+            f"noms d'entreprise {resultat['noms_non_justifies']}, "
+            f"dates {resultat['dates_non_justifiees']}. Régénère "
             "la phrase en respectant strictement le gabarit et uniquement "
             "les valeurs de la fiche fournie plus haut."
         )})
