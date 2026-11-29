@@ -49,6 +49,8 @@ Livrable du sujet, section 7 : *« démonstration de 10 minutes : acheteur et ob
 
 | Document | Contenu |
 |---|---|
+| `docs/demo_finale_encadrant.md` | Guide pas à pas pour débutant : préparation la veille, les 6 commandes de la démo avec les sorties attendues, chiffres à connaître, questions probables, que faire en cas de problème (vérifié le 29/11/2026) |
+| `docs/speech_soutenance.md` | Discours complet de 10 minutes, slide par slide, avec les actions à faire dans le terminal |
 | `docs/script_demonstration_10min.md` | Déroulé minuté, commandes PowerShell et sorties réelles (rejouées le 04/11/2026), priorités de coupe, questions probables |
 | `docs/guide_encadrant.md` | Faire tester le projet à l'encadrant : commandes, sorties attendues, preuve de l'import complet sans sélection manuelle, questions probables, que faire si une commande échoue |
 | `docs/guide_demonstration.md` | Référence technique : checklist avant présentation, commandes complémentaires, filet de sécurité |
