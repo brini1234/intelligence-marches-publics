@@ -35,7 +35,7 @@ Attendu :
 py scripts\briefing.py --acheteur "cour des comptes" --cpv 72220000
 ```
 
-Lire le bloc comme un commercial : sortant probable Grant Thornton (confiance élevée), échéance le 21/12/2026, concurrents CTF Conseil, EY, RSM, fourchette de prix 52 175 € — 66 300 € (n=11), couverture globale 89 %.
+Lire le bloc comme un commercial : sortant probable Grant Thornton (confiance élevée), échéance estimée au 21/12/2026, concurrents CTF Conseil, EY, RSM, fourchette de prix 52 175 € — 66 300 € (n=11), couverture globale 89 %.
 
 Options utiles : `--json sortie\fiche.json` (fiche de faits) et `--rapport sortie\rapport.md` (rapport détaillé : provenance de chaque fait, marchés sources).
 
@@ -95,7 +95,7 @@ py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
 | Cette échéance est déjà passée (ex. Région Île-de-France : 2026-07-15) | C'est une estimation (date de notification + durée). Passée, elle signale un marché renouvelé dont l'attribution n'est pas encore publiée, ou en cours de relance. Le système affiche d'ailleurs une confiance faible. |
 | Pourquoi la fourchette n'est-elle pas un min–max ? | Les DECP publient souvent le plafond d'un accord-cadre, ou un montant symbolique à 1 € : à partir de 5 marchés, la moitié centrale des montants (1er–3e quartile) est plus représentative. Avant ce correctif, un vrai briefing affichait « 1 € — 200 000 000 € ». |
 | D'où viennent les concurrents ? | D'une jointure SQL sur le SIREN officiel (attributions ↔ entreprises), jamais d'un modèle de langage. |
-| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 72-371 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
+| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 80 à 381 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
 | Le référentiel SIRENE est-il complet ? | 29,8 M unités légales et 43,7 M établissements, contrôle 8/8 : `py scripts\verification_finale_sirene.py`. |
 
 ## 8. Si quelque chose ne marche pas
