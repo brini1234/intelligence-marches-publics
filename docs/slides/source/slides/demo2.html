@@ -4,7 +4,7 @@
 <h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:64px;font-weight:600;line-height:1.1">Un objet en français, sans code CPV</h2>
 </div>
 <div style="background:#14213D;border-radius:16px;padding:28px 40px">
-<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.45;color:#F2A65A">&gt; py scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.45;color:#F2A65A">&gt; venv\Scripts\python.exe scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"</p>
 </div>
 <div style="display:flex;align-items:stretch;gap:20px">
 <div style="flex:1;background:#FFFFFF;border:1px solid #DED9CC;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px">
@@ -26,6 +26,6 @@
 </div>
 </div>
 <p style="font-size:32px;line-height:1.4;color:#14213D;width:1600px">Et il le dit : <b>confiance faible, couverture globale 33 %</b>, 17 % sur les concurrents. Il élargit pour donner du contexte, sans prétendre savoir.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">8 · ~11 s au premier lancement (chargement du modèle d’embeddings) : lancer en parlant</p>
-<aside>La commande met environ 11 secondes : parler pendant. « Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis. C’est le seul endroit où le projet utilise des vecteurs. » Puis : « Sur ce code, la Cour des comptes n’a aucun marché : l’agent d’expansion a élargi tout seul — CPV parent, puis acheteurs comparables. Et le système le dit : confiance faible, 33 %. » Fourchette affichée : 280 000 € — 3 750 000 € (n=309).</aside>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">8 · ~10 s au lancement (chargement du modèle d’embeddings, 8 s hors ligne) : lancer en parlant</p>
+<aside>La commande met environ 10 secondes (8 s hors ligne) : parler pendant. « Le commercial ne connaît pas toujours le code CPV, et le sujet rappelle que les CPV sont mal saisis. C’est le seul endroit où le projet utilise des vecteurs. » Puis : « Sur ce code, la Cour des comptes n’a aucun marché : l’agent d’expansion a élargi tout seul — CPV parent, puis acheteurs comparables. Et le système le dit : confiance faible, 33 %. » Fourchette affichée : 280 000 € — 3 750 000 € (n=309).</aside>
 </section>

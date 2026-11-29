@@ -99,7 +99,7 @@ venv\Scripts\python.exe scripts\briefing.py --acheteur "cour des comptes" --cpv 
 **Ensuite :** `Alt` + `Tab` vers `sortie\rapport.md`. Montre le tableau « Faits, provenance et couverture » (la source de chaque chiffre), puis le tableau « Marchés sources » (les 11 vrais marchés).
 
 ### Commande B : objet en texte libre (démo 2)
-⚠️ Elle met environ 11 secondes, le temps de charger le modèle d'embeddings : **continue à parler pendant ce temps**.
+⚠️ Elle met environ 8 secondes hors ligne (12 avec internet), le temps de charger le modèle d'embeddings : **continue à parler pendant ce temps**.
 ```powershell
 venv\Scripts\python.exe scripts\briefing.py --acheteur "cour des comptes" --objet "audit de la sécurité des systèmes d'information"
 ```
@@ -163,7 +163,7 @@ Autres chiffres utiles :
 | Où sont les 3 agents ? | Expansion pilotée par la couverture (on l'a vue en démo 2), investigation d'identité, enrichissement web. Les requêtes du briefing ne sont pas des agents : leur plan est connu d'avance. |
 | Et les filiales et groupes ? | Non modélisés : aucune donnée fiable de structure de groupe n'est chargée. C'est une limite assumée. Le graphe de co-traitance existe (`scripts\graphe_concurrentiel.py`, requête récursive). |
 | Si internet ou une API tombe ? | Le bloc de décision ne lit que la base locale et le modèle d'embeddings déjà téléchargé : il fonctionne sans réseau. Seuls le chargement des données (pipeline) et l'agent web ont besoin d'internet. |
-| La démo 2 a pris 11 secondes, pas 80 à 381 ms ? | La latence mesurée porte sur le briefing avec un code CPV (`--cpv`). Avec `--objet`, il faut d'abord charger le modèle d'embeddings en mémoire (environ 10 s, une fois par lancement) ; la recherche elle-même reste rapide. |
+| La démo 2 a pris une dizaine de secondes, pas 80 à 381 ms ? | La latence mesurée porte sur le briefing avec un code CPV (`--cpv`). Avec `--objet`, il faut d'abord charger le modèle d'embeddings en mémoire (environ 10 s, une fois par lancement) ; la recherche elle-même reste rapide. |
 | 3,6 millions de lignes DECP, ce sont 3,6 millions de marchés ? | Non : ce sont les lignes brutes de 4 chargements successifs, gardées pour le versionnement (2 047 058 identifiants distincts). Côté TED, 302 785 lignes pour 107 839 avis distincts. Après déduplication (silver) : 1,2 million de marchés. |
 | Et l'ancien format TED, d'avant eForms ? | eForms est obligatoire depuis le 25 octobre 2023. Le premier avis chargé date du 8 septembre 2023 : 4 446 avis sur 107 839 (4 %) sont antérieurs à la bascule, tout le reste est eForms. Le projet passe par l'API Search v3 de TED, qui renvoie les mêmes champs pour les deux formats ; la pondération n'est lue que dans les avis eForms. |
 | Pourquoi Pappers n'est pas connecté ? | API payante, aucune clé disponible. Construire un connecteur sans pouvoir le tester irait contre le principe du projet. |
@@ -180,7 +180,7 @@ Si tu ne connais pas une réponse, dis : « C'est documenté dans le rapport de 
 | Erreur de connexion à la base | Relance la commande **1.3** (PostgreSQL) |
 | `introuvable` / `cannot find path` | Tu n'es pas dans le bon dossier : relance **1.2** |
 | Accents bizarres (`Ã©`) | Relance **1.4** |
-| La démo 2 semble bloquée | C'est normal pendant environ 11 secondes : continue à parler |
+| La démo 2 semble bloquée | C'est normal pendant environ 10 secondes : continue à parler |
 | Une commande échoue en direct | Pas de panique : les slides 6 et 8 montrent les vraies sorties. Montre-les et continue |
 
 Preuve rapide que tout est sain : `venv\Scripts\python.exe scripts\harnais_evaluation.py` (2 secondes).
