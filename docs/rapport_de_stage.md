@@ -1,4 +1,25 @@
+# Page de garde
+
+| | |
+|---|---|
+| **Titre** | Intelligence concurrentielle sur les marchés publics (France et Union européenne) |
+| **Nom** | [à compléter] |
+| **Établissement** | [à compléter] |
+| **Entreprise d'accueil** | Tendsai / BITS [à confirmer] |
+| **Encadrant** | [à compléter] |
+| **Dates du stage** | du [__/__/____] au [__/__/____] (8 semaines) |
+
+---
+
 # Rapport de stage — Intelligence concurrentielle sur les marchés publics
+
+## Synthèse finale (29/11/2026)
+
+- **Métriques du sujet (section 8)** : affirmations sourcées **100 %** ; hallucination **0 %** (porte de vérification) ; résolution d'identité **92 %** (36/39, cible > 90 % atteinte) ; sortant **6/6** ; couverture **89 %** sur le cas riche ; coût **0,00 €**, latence médiane **80 à 381 ms** (avec un code CPV).
+- **Contrôles** : `pytest` **106 passed / 4 skipped** (réseau DuckDuckGo, clé Anthropic absente) ; harnais **11/11** ; SIRENE **8/8**.
+- **Volumétrie finale** : bronze **2 047 058** marchés DECP distincts et **107 839** avis TED ; silver **1 225 934** marchés ; gold **33 195** marchés, **3 037** acheteurs, **6 360** entreprises.
+- **Sources** : SIRENE, TED, DECP, BOAMP et web ouvert connectés ; seule **Pappers/Infogreffe** reste non connectée (API payante).
+- **Lecture de ce rapport** : les sections 1 à 3 décrivent le système ; les sections 4 à 28 forment un **journal daté**, et leurs chiffres sont ceux de leur date. Chiffres finaux : cette synthèse et la section 28.
 
 **Périmètre couvert par ce rapport :** S1 à S8 dans leur intégralité — **BOAMP est désormais exploré et connecté** (recoupement/détection, cf. section 16), **les 3 agents du sujet sont implémentés** (cf. sections 3, 10, 11 et 15), **Pydantic/JSON Schema sont utilisés** pour la validation systématique des sorties (cf. section 16), et **la verbalisation par LLM est ajoutée** (`scripts/verbaliser_llm.py`, cf. section 17 — alternative disponible, pas encore branchée par défaut sur le bloc de décision). Seule Pappers/Infogreffe (santé financière, API payante) reste hors périmètre — documentée en section 8 (Pistes d'extension) et section 17, pas construite : c'est désormais le seul écart réel restant par rapport au sujet. **Migration de machine (section 20)** : le dépôt tourne désormais sur Windows (PostgreSQL portable) ; l'import complet documenté aux sections 16-19 n'avait en réalité jamais abouti sur cette machine avant le 16-17/09/2026, cf. section 20 pour le détail et le correctif.
 
@@ -109,6 +130,8 @@ Implémentée dans `scripts/resolution_identite.py`, appelée par `transformer_s
 
 **Méthodologie du jeu de test** : `tests/donnees/jeu_test_resolution_identite.csv`, 39 cas (confirmé par comptage de lignes du fichier), construits à partir de couples (nom, SIREN) réels vérifiés contre le référentiel SIRENE, complétés par des cas ciblant les pièges du sujet. Mesuré par `python scripts/mesurer_precision_resolution.py` (niveau 4b activé) — résultat obtenu en relançant cette commande le 18/08/2026 :
 
+> **Note** : chiffres du 18/08/2026. Résultat final : **92 % (36/39)**, cible atteinte, cf. section 15.
+
 | Catégorie | Résultat |
 |---|---|
 | `niveau2_espaces` | 1/1 (100%) |
@@ -151,6 +174,8 @@ Ce mécanisme se propage dans `fiche_de_faits.py`, qui dégrade explicitement la
 
 **Le sujet a été fourni en texte intégral au cours de cette rédaction** (section 8 : tableau de 6 métriques — taux d'affirmations sourcées, taux d'hallucination, précision résolution d'identité, précision détection du sortant, couverture, coût/latence par briefing — et 5 pièges de démonstration). Le tableau ci-dessous reprend l'intégralité des 5 pièges et des 6 métriques : mesurées par un script quand c'est possible, garanties par construction du code sinon, ou signalées explicitement comme non mesurées — jamais omises. Chaque ligne mesurée est vérifiée par une commande reproductible, relancée le 10/08/2026.
 
+> **Note** : ce tableau date de septembre 2026. Chiffres finaux (106 tests, latence 80 à 381 ms) : synthèse en tête de rapport et section 28.
+
 | Exigence (section 8) | Cible | Mesure au 16-17/09/2026, revérifiée à l'identique le 29/09/2026 (cf. section 21) (historique : 87%/97% au 10/08/2026, 92%/100% au 31/08/2026, cf. sections 15 et 20) | Commande |
 |---|---|---|---|
 | Précision résolution d'identité (France) | > 90% | **92%** global / **100%** hors homonymie — **cible atteinte** (cf. section 15) | `python scripts/mesurer_precision_resolution.py` |
@@ -172,9 +197,19 @@ Ce mécanisme se propage dans `fiche_de_faits.py`, qui dégrade explicitement la
 
 **Note sur la métrique 6 (coût et latence par briefing) — absence de tout appel LLM, vérifié le 01/09/2026.** Le "0,00 EUR" mesuré n'est pas le résultat d'un appel LLM peu coûteux : c'est le résultat de l'**absence totale de toute passerelle LLM** dans le chemin de génération d'un briefing. Vérifié directement : `requirements.txt` ne référence aucun SDK LLM (pas de `anthropic`, `openai` ou équivalent) ; `scripts/verbaliser.py` est un gabarit texte pur (f-strings sur des valeurs déjà validées, aucun appel réseau, aucune génération) ; `.env`/`.env.example` ne définissent que `DATABASE_URL` et `SIRENE_API_KEY`, aucune clé LLM. Le sujet (section 9, Environnement technique) anticipe pourtant explicitement "Modèle de langage : passerelle interne, budget précisé au démarrage" comme composant de l'architecture. Ce projet fait le choix assumé et documenté ailleurs (section 3, "frontière déterministe/agentique") de ne jamais invoquer de LLM pour la verbalisation elle-même (un gabarit strict suffit à un texte non génératif) — mais cela signifie que la métrique "coût et latence par briefing" mesure ici un pipeline **sans aucun LLM en boucle**, pas le coût d'un appel LLM réel maîtrisé. C'est cohérent avec le sujet (qui autorise ce choix architectural), mais ce n'est pas la même chose que "mesurer le coût d'un appel LLM" — nuance documentée ici pour éviter toute lecture trompeuse du chiffre "0,00 EUR".
 
+> **Mise à jour du 29/11/2026** : le SDK `anthropic` figure dans `requirements.txt` depuis le 01/09/2026, pour la verbalisation optionnelle (`scripts/verbaliser_llm.py`, `briefing.py --llm`). Le bloc de décision ne l'appelle pas : le coût reste de 0,00 € par briefing par défaut.
+
 ## 7. Limites de données assumées
 
 Synthèse de la section « Limites de données connues » du `README.md`, revérifiée à la date de ce rapport :
+
+> **Note** : les chiffres ci-dessous datent d'août 2026. Valeurs actuelles (README et base, novembre 2026) :
+> - homonymie : plus de 100 entreprises nommées « SMILE » (113 candidats à score maximal) ;
+> - 30 marchés (9 DECP + 21 TED) sans acheteur exploitable après les niveaux 2/3/4a ; 406 marchés CPV 72 exclus de gold faute de SIRET acheteur valide ;
+> - 611 doublons inter-sources DECP/TED flagués dans le périmètre CPV 72 (README, 27/11/2026) ;
+> - 19 entreprises `INTROUVABLE_API` et 16 `ETRANGER` en base (29/11/2026) ;
+> - 129 SIRET titulaires sans établissement (7 692 / 7 821 couverts, contrôle SIRENE du 29/11/2026) ;
+> - le rapprochement flou est désormais mis en cache par nom pendant une exécution.
 
 - **Homonymie non résoluble par le nom seul** : précision mesurée à 33% sur ce sous-type (cf. section 4), même avec le niveau 4 (agent) désormais actif — 2/6 cas résolus légitimement via l'historique SIRENE, 4/6 restent structurellement indécidables (aucun contexte acheteur pour la continuité, aucun historique de renommage exploitable).
 - **33 marchés (17 DECP + 16 TED) sans acheteur exploitable** même après les niveaux 2/3/4 de résolution (contre 25 avant le correctif de fausse confiance du niveau 3, cf. section 11 — hausse assumée, pas une régression).
@@ -791,7 +826,7 @@ Le sujet (section 5) recommande de se limiter à eForms et de documenter la prof
 - **Fenêtre chargée.** Trois ans glissants, France, avec `scope="ALL"` (cf. `connectors/ted.py`). Mesuré en base le 29/11/2026 : premier avis du **8 septembre 2023** ; **4 446 avis sur 107 839 (4 %)** sont publiés avant le 25 octobre 2023 et peuvent donc être à l'ancien format. Tout le reste est eForms par obligation légale.
 - **Traitement.** Le projet ne lit pas le XML : il passe par l'API Search v3 de TED, qui expose les mêmes champs (acheteur, titulaire, CPV, montant, date) pour les deux formats. Les critères d'attribution (BT-539, BT-541, pondération de l'acheteur) n'existent que dans les avis eForms : un avis à l'ancien format reste utilisable pour le sortant, les concurrents et le prix, jamais pour la pondération.
 - **Volumétrie bronze précisée.** 3 587 847 lignes DECP pour 2 047 058 identifiants distincts (4 chargements gardés pour le versionnement) ; 302 785 lignes TED pour 107 839 avis distincts. Les « 3,6 millions de lignes » et « 300 000 » cités ailleurs comptent des lignes, pas des marchés distincts.
-- **Démo hors ligne.** Le modèle d'embeddings est en cache local : `HF_HUB_OFFLINE=1` le charge sans réseau (vérifié le 29/11/2026, environ 2 s).
+- **Démo hors ligne.** Le modèle d'embeddings est en cache local : `HF_HUB_OFFLINE=1` le charge sans réseau (vérifié le 29/11/2026 : chargement du modèle environ 2 s, commande complète environ 8 s hors ligne).
 
 ## Annexe
 
