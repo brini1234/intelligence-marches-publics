@@ -2,7 +2,7 @@
 
 Ce guide sert à préparer et rejouer la présentation en direct. Toutes les commandes ci-dessous ont été exécutées et vérifiées le 31/08/2026, puis revérifiées le 02/09/2026 (`docs/rapport_de_stage.md`, section 17) et le 03/09/2026 (sections 18-19 — un bug réel trouvé et corrigé dans `detecter_sortant.py`, qui affectait précisément l'exemple central utilisé dans cette démo, et l'axe « acheteurs comparables » de l'agent d'expansion réellement branché) ; les sorties citées sont réelles, pas des exemples reconstruits.
 
-**Pour la soutenance (sujet, section 7 : « démonstration de 10 minutes »)** : voir `docs/script_demonstration_10min.md` — déroulé minuté minute par minute, à suivre en direct. Ce guide-ci reste la référence technique complète (checklist, Q&A, filet de sécurité) ; l'autre est le script précis à dérouler.
+**Pour la soutenance (sujet, section 7 : « démonstration de 10 minutes »)** : voir `docs/archives/script_demonstration_10min.md` — déroulé minuté minute par minute, à suivre en direct. Ce guide-ci reste la référence technique complète (checklist, Q&A, filet de sécurité) ; l'autre est le script précis à dérouler.
 
 ## Avant la présentation (à faire la veille ou le matin même)
 
