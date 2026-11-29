@@ -783,6 +783,16 @@ Documentation et slides (`docs/slides/`) mises à jour avec les volumes et laten
 
 **Non vérifié** : toujours aucun vrai appel LLM (clé absente).
 
+## 29. Double format TED et profondeur historique couverte (29/11/2026)
+
+Le sujet (section 5) recommande de se limiter à eForms et de documenter la profondeur historique réellement couverte.
+
+- **Date de bascule.** eForms est obligatoire sur TED depuis le 25 octobre 2023 ; l'ancien schéma TED n'est plus accepté après cette date.
+- **Fenêtre chargée.** Trois ans glissants, France, avec `scope="ALL"` (cf. `connectors/ted.py`). Mesuré en base le 29/11/2026 : premier avis du **8 septembre 2023** ; **4 446 avis sur 107 839 (4 %)** sont publiés avant le 25 octobre 2023 et peuvent donc être à l'ancien format. Tout le reste est eForms par obligation légale.
+- **Traitement.** Le projet ne lit pas le XML : il passe par l'API Search v3 de TED, qui expose les mêmes champs (acheteur, titulaire, CPV, montant, date) pour les deux formats. Les critères d'attribution (BT-539, BT-541, pondération de l'acheteur) n'existent que dans les avis eForms : un avis à l'ancien format reste utilisable pour le sortant, les concurrents et le prix, jamais pour la pondération.
+- **Volumétrie bronze précisée.** 3 587 847 lignes DECP pour 2 047 058 identifiants distincts (4 chargements gardés pour le versionnement) ; 302 785 lignes TED pour 107 839 avis distincts. Les « 3,6 millions de lignes » et « 300 000 » cités ailleurs comptent des lignes, pas des marchés distincts.
+- **Démo hors ligne.** Le modèle d'embeddings est en cache local : `HF_HUB_OFFLINE=1` le charge sans réseau (vérifié le 29/11/2026, environ 2 s).
+
 ## Annexe
 
 ### A. Instructions de reproduction

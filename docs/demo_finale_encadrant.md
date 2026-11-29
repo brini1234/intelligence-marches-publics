@@ -56,10 +56,15 @@ Si tout est ✅, tu es prête.
 ## 2. Juste avant la démo : préparer l'écran (5 min)
 
 1. Refais les étapes **1.1 à 1.4** (dossier, PostgreSQL, accents).
-2. Agrandis le texte de PowerShell : `Ctrl` + molette de la souris vers le haut. Vise une taille lisible depuis le fond de la salle.
-3. Ouvre les slides en plein écran (touche `F11` dans le navigateur).
-4. Ouvre `sortie\rapport.md` dans VS Code ou le Bloc-notes, et laisse-le en arrière-plan.
-5. Garde ce guide ouvert sur ton téléphone ou imprimé.
+2. Pour que la démo 2 ne cherche pas internet (Wi-Fi de la salle incertain), tape aussi :
+   ```powershell
+   $env:HF_HUB_OFFLINE = "1"
+   ```
+   Le modèle d'embeddings est déjà sur ton PC ; cette ligne lui dit de ne pas vérifier en ligne.
+3. Agrandis le texte de PowerShell : `Ctrl` + molette de la souris vers le haut. Vise une taille lisible depuis le fond de la salle.
+4. Ouvre les slides en plein écran (touche `F11` dans le navigateur).
+5. Ouvre `sortie\rapport.md` dans VS Code ou le Bloc-notes, et laisse-le en arrière-plan.
+6. Garde ce guide ouvert sur ton téléphone ou imprimé.
 
 Pour passer d'une fenêtre à l'autre : `Alt` + `Tab`.
 
@@ -139,7 +144,7 @@ venv\Scripts\python.exe scripts\harnais_evaluation.py
 
 Autres chiffres utiles :
 - **106** tests automatisés réussis, harnais **11/11**, contrôles SIRENE **8/8**.
-- Données brutes : **3,6 millions** de lignes DECP et **300 000** avis TED, tous secteurs.
+- Données brutes (bronze, France, 3 ans, tous secteurs) : **plus de 2 millions** de marchés DECP distincts (3,6 millions de lignes sur 4 chargements) et **107 839** avis TED distincts (302 785 lignes).
 - Après nettoyage (silver) : **1,2 million** de marchés.
 - Référentiel SIRENE : **73 millions** de lignes (29,8 M entreprises + 43,7 M établissements).
 - Base finale (gold, CPV 72) : **33 195** marchés, **3 037** acheteurs, **6 360** entreprises.
@@ -157,7 +162,10 @@ Autres chiffres utiles :
 | Pourquoi « non disponible » sur la pondération ? | Seuls les avis européens TED publient les critères prix/technique. La Cour des comptes n'en a pas sur ce périmètre : on l'affiche au lieu de deviner. |
 | Où sont les 3 agents ? | Expansion pilotée par la couverture (on l'a vue en démo 2), investigation d'identité, enrichissement web. Les requêtes du briefing ne sont pas des agents : leur plan est connu d'avance. |
 | Et les filiales et groupes ? | Non modélisés : aucune donnée fiable de structure de groupe n'est chargée. C'est une limite assumée. Le graphe de co-traitance existe (`scripts\graphe_concurrentiel.py`, requête récursive). |
-| Si internet ou une API tombe ? | Le bloc de décision ne lit que la base locale : il fonctionne sans réseau. |
+| Si internet ou une API tombe ? | Le bloc de décision ne lit que la base locale et le modèle d'embeddings déjà téléchargé : il fonctionne sans réseau. Seuls le chargement des données (pipeline) et l'agent web ont besoin d'internet. |
+| La démo 2 a pris 11 secondes, pas 80 à 381 ms ? | La latence mesurée porte sur le briefing avec un code CPV (`--cpv`). Avec `--objet`, il faut d'abord charger le modèle d'embeddings en mémoire (environ 10 s, une fois par lancement) ; la recherche elle-même reste rapide. |
+| 3,6 millions de lignes DECP, ce sont 3,6 millions de marchés ? | Non : ce sont les lignes brutes de 4 chargements successifs, gardées pour le versionnement (2 047 058 identifiants distincts). Côté TED, 302 785 lignes pour 107 839 avis distincts. Après déduplication (silver) : 1,2 million de marchés. |
+| Et l'ancien format TED, d'avant eForms ? | eForms est obligatoire depuis le 25 octobre 2023. Le premier avis chargé date du 8 septembre 2023 : 4 446 avis sur 107 839 (4 %) sont antérieurs à la bascule, tout le reste est eForms. Le projet passe par l'API Search v3 de TED, qui renvoie les mêmes champs pour les deux formats ; la pondération n'est lue que dans les avis eForms. |
 | Pourquoi Pappers n'est pas connecté ? | API payante, aucune clé disponible. Construire un connecteur sans pouvoir le tester irait contre le principe du projet. |
 | Le LLM est-il utilisé ? | Le bloc par défaut n'en utilise aucun (0 €). Une verbalisation par Claude Haiku existe en option (`--llm`), toujours contrôlée par la porte, avec retour au texte standard en cas d'échec. |
 

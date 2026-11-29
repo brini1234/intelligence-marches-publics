@@ -36,7 +36,7 @@ Conseil : ne lis pas mot à mot. Apprends les idées de chaque bloc et les chiff
 
 ## Slide 5 : le pipeline de données (1:20)
 
-> Côté données, j'ai tout chargé, sans sélection manuelle : **3,6 millions de lignes DECP** pour la France, et **300 000 avis TED** européens, tous secteurs. C'est la couche bronze.
+> Côté données, j'ai tout chargé, sans sélection manuelle : **plus de 2 millions de marchés DECP** et **108 000 avis TED** pour la France, tous secteurs, sur trois ans. C'est la couche bronze, qui garde chaque version chargée.
 >
 > Ensuite, la couche silver nettoie : **1,2 million de marchés** dédupliqués, et les entreprises identifiées grâce au registre officiel SIRENE, soit **73 millions de lignes**. L'identification suit une hiérarchie stricte : le SIRET exact d'abord, puis la normalisation du nom, puis le rapprochement approximatif, et enfin un agent.
 >
@@ -104,7 +104,7 @@ Conseil : ne lis pas mot à mot. Apprends les idées de chaque bloc et les chiff
 > - **92 %** de précision sur la résolution d'identité, pour une cible supérieure à 90 %, et 100 % hors homonymes stricts.
 > - **6 sur 6** pour la détection du sortant sur des cas connus.
 > - Une couverture mesurée et affichée : **89 %** sur le cas riche.
-> - Un coût de **0 euro** par briefing, et une latence de **80 à 381 millisecondes**.
+> - Un coût de **0 euro** par briefing, et une latence de **80 à 381 millisecondes** avec un code CPV. En texte libre, comme dans la démo 2, il faut en plus charger le modèle d'embeddings, une dizaine de secondes au premier appel.
 >
 > Le tout est vérifié par **106 tests automatisés**.
 
