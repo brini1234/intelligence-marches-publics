@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\demarrer_postgres.ps1
 # attendu : "PostgreSQL accepte déjà les connexions sur localhost:5432." (ou démarrage)
 $env:PYTHONIOENCODING = "utf-8"
 venv\Scripts\python.exe -m pytest tests/ -q
-# attendu : 105 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
+# attendu : 106 passed, 4 skipped (2 skip = défi anti-bot DuckDuckGo, 2 skip = pas de clé Anthropic)
 venv\Scripts\python.exe scripts\harnais_evaluation.py
 # attendu : Résultat : 11/11
 ```
