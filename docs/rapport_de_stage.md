@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Titre** | Intelligence concurrentielle sur les marchés publics (France et Union européenne) |
-| **Nom** | [à compléter] |
-| **Établissement** | [à compléter] |
-| **Entreprise d'accueil** | Tendsai / BITS [à confirmer] |
-| **Encadrant** | [à compléter] |
-| **Dates du stage** | du [__/__/____] au [__/__/____] (8 semaines) |
+| **Nom** | Chaima Brini |
+| **Établissement** | SESAME |
+| **Entreprise d'accueil** | BITS (module satellite de la plateforme Tendsai) |
+| **Encadrant** | Sami Nasfi |
+| **Dates du stage** | du 20/07/2026 au 11/09/2026 (8 semaines) |
 
 ---
 
