@@ -1,6 +1,6 @@
 # Guide de test complet — module par module
 
-Contrairement à `docs/script_demonstration_10min.md` (déroulé minuté pour la soutenance) et `docs/guide_demonstration.md` (checklist + Q&A de la démo), ce document sert à **tester soi-même chaque partie du système, indépendamment**, avant une démonstration ou pour vérifier une modification. Chaque partie donne : ce qu'elle fait, sa commande de test automatisé, le résultat attendu, et une commande manuelle pour l'observer en direct.
+Contrairement à `docs/archives/script_demonstration_10min.md` (déroulé minuté pour la soutenance) et `docs/archives/guide_demonstration.md` (checklist + Q&A de la démo), ce document sert à **tester soi-même chaque partie du système, indépendamment**, avant une démonstration ou pour vérifier une modification. Chaque partie donne : ce qu'elle fait, sa commande de test automatisé, le résultat attendu, et une commande manuelle pour l'observer en direct.
 
 Toutes les commandes ci-dessous ont été exécutées et vérifiées le 17/09/2026 sur l'état réel du dépôt et de la base.
 

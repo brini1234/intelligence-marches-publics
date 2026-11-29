@@ -1,6 +1,6 @@
 # Guide — faire tester le projet à l'encadrant
 
-Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 04/11/2026 sur le PC Windows du projet, puis revérifiées à l'identique le 27/11/2026 (rapport de stage, section 24). Pour une démonstration minutée, voir `docs/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/guide_test_complet.md`.
+Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 04/11/2026 sur le PC Windows du projet, puis revérifiées à l'identique le 27/11/2026 (rapport de stage, section 24). Pour une démonstration minutée, voir `docs/archives/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/archives/guide_test_complet.md`.
 
 ## 1. Avant de commencer (2 minutes)
 
@@ -105,4 +105,4 @@ py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
 | `connection refused` / connexion impossible | La base est arrêtée : relancer `scripts\windows\demarrer_postgres.ps1`. |
 | Accents illisibles | Retaper `$env:PYTHONIOENCODING = "utf-8"`. |
 | `py` non reconnu | Retaper la ligne `function py { ... }` (elle ne vaut que pour la fenêtre PowerShell ouverte). |
-| Toute autre erreur | Ne pas improviser : montrer les sorties réelles de `docs\script_demonstration_10min.md`, puis `py scripts\harnais_evaluation.py` (~2 s) pour prouver que le projet est sain. |
+| Toute autre erreur | Ne pas improviser : montrer les sorties réelles de `docs\archives\script_demonstration_10min.md`, puis `py scripts\harnais_evaluation.py` (~2 s) pour prouver que le projet est sain. |
