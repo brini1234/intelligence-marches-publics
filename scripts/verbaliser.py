@@ -37,7 +37,7 @@ def verbaliser(fiche: dict) -> str:
     methode = valeurs.get("fourchette_prix_methode")
     prix_min, prix_max = valeurs["fourchette_prix_min"], valeurs["fourchette_prix_max"]
     if prix_min is None or prix_max is None:
-        fourchette_txt = f"non disponible (n={n_prix}, aucun montant publié sur cette famille)"
+        fourchette_txt = f"non disponible (n={n_prix}, aucun montant exploitable publié sur cette famille)"
     else:
         methode_txt = f", {methode}" if methode else ""
         fourchette_txt = f"{prix_min:.0f} € à {prix_max:.0f} € (n={n_prix}{methode_txt}, indicatif)"

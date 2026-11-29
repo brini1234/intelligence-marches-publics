@@ -191,8 +191,8 @@ Synthèse de la section « Limites de données connues » du `README.md`, revér
 Reprise et mise en contexte de la section « Prochaines étapes » du README (`README.md`, section du même nom) :
 
 - **S6 — Agents : les 3 sont désormais implémentés**, plus tôt que prévu par ce plan (investigation d'identité et expansion pilotée par la couverture depuis les sections 10-11 ; enrichissement web ajouté le 31/08/2026, cf. section 15) — ce n'est donc plus une piste d'extension. `scripts/harnais_evaluation.py` ne liste plus aucun piège `NON IMPLÉMENTÉ`.
-- **Passerelle LLM** : aucune n'est configurée dans ce projet. Les 3 agents (cf. section 3) montrent que le « jugement » demandé par le sujet reste réalisable sans elle, tant que l'espace de décision reste énumérable ou ancré dans une source vérifiable. Les embeddings (S4) utilisent volontairement un modèle local (`sentence-transformers`) pour ne pas en dépendre ; la verbalisation (S7) reste un gabarit texte strict, pas une génération par LLM.
-- **Pondération acheteur (prix/technique)** : le fait `ponderation_acheteur` existe déjà dans `fiche_de_faits.py` (couverture toujours à 0.0, valeur `"non disponible"`), en attente d'une source de données supplémentaire (ex. règlement de consultation / CCTP du marché) qu'aucun connecteur actuel ne fournit.
+- ~~**Passerelle LLM** : aucune n'est configurée dans ce projet. Les 3 agents (cf. section 3) montrent que le « jugement » demandé par le sujet reste réalisable sans elle, tant que l'espace de décision reste énumérable ou ancré dans une source vérifiable. Les embeddings (S4) utilisent volontairement un modèle local (`sentence-transformers`) pour ne pas en dépendre ; la verbalisation (S7) reste un gabarit texte strict, pas une génération par LLM.~~ — **levé** : la verbalisation par LLM existe depuis le 01/09/2026 (`scripts/verbaliser_llm.py`, `claude-haiku-5-5` depuis le 28/11/2026, section 27), toujours derrière la porte de vérification et avec repli sur le gabarit déterministe. Elle reste optionnelle (`briefing.py --llm`) et sans clé API configurée ; les 3 agents restent déterministes, et les embeddings (S4) restent locaux (`sentence-transformers`).
+- ~~**Pondération acheteur (prix/technique)** : le fait `ponderation_acheteur` existe déjà dans `fiche_de_faits.py` (couverture toujours à 0.0, valeur `"non disponible"`), en attente d'une source de données supplémentaire (ex. règlement de consultation / CCTP du marché) qu'aucun connecteur actuel ne fournit.~~ — **levé le 27/11/2026** (rapport de stage, section 26) : la source existait — les avis TED eForms publient les critères d'attribution et leur poids (BT-539, BT-541). Pondération chiffrée pour 654 acheteurs sur 3 037 (55 % des marchés gold) ; reste « non disponible » pour les acheteurs sans avis TED pondéré (marchés sous les seuils européens, que DECP ne détaille jamais).
 - **Source BOAMP** (sujet, section 3) — **connectée le 31/08/2026** (`connectors/boamp.py`, cf. section 16) : ce n'est donc plus une piste d'extension.
 - **Source Pappers/Infogreffe** (sujet, section 3) : sur les 6 sources recensées par le sujet, SIRENE, TED, DECP, BOAMP et le web ouvert sont désormais connectées (section 2 ci-dessus, section 16). Seule Pappers/Infogreffe (santé financière, **API payante** à couverture partielle selon le sujet lui-même) reste non connectée : aucune clé n'est configurée dans ce projet, et construire ce connecteur sans jamais pouvoir le tester contre le service réel irait à l'encontre du principe déjà appliqué à toutes les autres sources — vérifier en conditions réelles avant de documenter un comportement.
 - **Pydantic / JSON Schema** (sujet, section 9) — **corrigé le 31/08/2026** (`scripts/schemas.py`, cf. section 16) : ce n'est donc plus une piste d'extension.
@@ -756,6 +756,32 @@ Documentation et slides (`docs/slides/`) mises à jour avec les volumes et laten
 **4. Résultats.** `pytest` **105 passed, 4 skipped** (2 nouveaux tests ; le test du modèle vérifie aussi qu'aucun paramètre rejeté par Haiku 5.5 n'est envoyé) ; harnais 11/11 ; `briefing.py --llm` sans clé : repli sur le gabarit, bloc complet.
 
 **Non vérifié** : toujours aucun vrai appel (clé absente). La compatibilité de la requête repose sur le guide de migration officiel et sur la lecture du code, pas sur une réponse réelle de l'API ; les deux tests qui interrogent l'API (`test_modele_haiku_existe_reellement_sur_l_api_anthropic`, `test_llm_reel_produit_toujours_un_texte_valide_sur_plusieurs_cas`) le vérifieront dès qu'une clé sera configurée.
+
+## 28. Vérification complète de bout en bout et montants sous 1 € écartés de la fourchette de prix (28-29/11/2026)
+
+**Pourquoi.** Un vrai briefing affichait une fourchette « -6 027 € — 88 575 € » : un montant négatif (avenant en moins-value publié comme un écart) entrait dans le calcul du prix.
+
+**1. Constat en base (29/11/2026).** Sur 33 195 marchés gold, 5 468 ont un montant sous 1 € : 3 négatifs, 3 189 nuls, 2 276 fictifs (entre 0 et 1 €). Aucun n'est un prix.
+
+**2. Correctif.** `fiche_de_faits.MONTANT_MIN_PRIX = 1.0` : ces montants sont écartés de la fourchette (famille exacte et acheteurs comparables de l'agent d'expansion, filtre `montant >= 1` en SQL). Ils ne sont jamais remplacés par une valeur devinée. La provenance des faits de prix mentionne désormais ce filtre (« montants >= 1 € »). Quand une famille ne contient que des montants inexploitables, le bloc affiche « aucun montant exploitable publié » au lieu de « aucun montant publié », ce qui était faux. Le libellé est aligné dans `verbaliser.py`, `bloc_de_decision.py`, le gabarit du LLM et le vocabulaire de la porte. Un test de régression parcourt de vraies familles contenant un montant sous 1 € (`tests/test_fiche_de_faits.py`).
+
+**3. Verbalisation LLM.** Quand un texte est rejeté par la porte, la régénération renvoie maintenant le contenu complet de la réponse (blocs de réflexion de Haiku 5.5 compris, forme attendue par l'API pour un tour assistant rejoué), et non plus le texte seul. Le message de correction cite aussi les dates rejetées, en plus des nombres et des noms.
+
+**4. Vérification complète (29/11/2026, PostgreSQL 16.15, pgvector 0.8.6, pg_trgm 1.6).**
+
+| Contrôle | Résultat |
+|---|---|
+| `pytest tests/` | **106 passed, 4 skipped** (2 skip réseau DuckDuckGo, 2 skip sans `ANTHROPIC_API_KEY`) |
+| `harnais_evaluation.py` | 11/11 |
+| `mesurer_precision_resolution.py` | 36/39 (92 %), 33/33 hors homonymie |
+| `mesurer_precision_sortant.py` | 6/6 (1 cas exclu, documenté), confiance 7/7 |
+| `verification_finale_sirene.py` | 8/8 |
+| `demo_porte_verification.py` | texte fidèle accepté, phrase inventée rejetée (nombres, noms, date) |
+| `mesurer_cout_latence_briefing.py` | 0,00 € ; latence médiane 110-571 ms (machine plus chargée qu'au 27/11) |
+| `briefing.py` (riche, objet libre, sans historique, `--llm` sans clé) | blocs produits ; « données insuffisantes » sur l'acheteur inconnu ; repli déterministe sans clé |
+| Intégrité gold | 0 attribution orpheline, 0 entreprise sans attribution, 0 marché hors CPV 72, embeddings présents pour tous les objets non vides |
+
+**Non vérifié** : toujours aucun vrai appel LLM (clé absente).
 
 ## Annexe
 

@@ -141,3 +141,30 @@ def test_fourchette_de_prix_compte_les_marches_distincts_et_resiste_aux_montants
     fiche = construire_fiche_de_faits("11000028800016", "72220000")
     valeurs = {f["cle"]: f for f in fiche["faits"]}
     assert valeurs["fourchette_prix_nb_marches"]["valeur"] <= len(fiche["marches_support"])
+
+
+def test_fourchette_de_prix_n_affiche_jamais_un_montant_sous_un_euro():
+    # Correctif du 28/11/2026 : montants négatifs (avenant en moins-value),
+    # nuls ou fictifs (0,1 €) entraient dans la fourchette — un vrai briefing
+    # affichait « -6 027 € — 88 575 € ». Familles réelles découvertes à chaque
+    # exécution : celles qui contiennent au moins un montant sous 1 €, dont le
+    # cas d'origine (Grand Chalon, montant négatif) tant qu'il est en base.
+    from sqlalchemy import text
+    from db.connection import get_engine
+    from scripts.fiche_de_faits import MONTANT_MIN_PRIX
+    with get_engine().connect() as connexion:
+        familles = connexion.execute(text("""
+            (SELECT siret_acheteur, code_cpv FROM marches WHERE montant < 0
+             ORDER BY montant LIMIT 3)
+            UNION
+            (SELECT siret_acheteur, code_cpv FROM marches
+             GROUP BY 1, 2 HAVING COUNT(*) >= 2 AND MIN(montant) < 1 AND MAX(montant) >= 1
+             ORDER BY COUNT(*) DESC, 1, 2 LIMIT 3)
+        """)).fetchall()
+    assert familles, "aucune famille réelle avec un montant sous 1 € en base"
+    for siret, cpv in familles:
+        fiche = construire_fiche_de_faits(siret, cpv)
+        valeurs = {f["cle"]: f["valeur"] for f in fiche["faits"]}
+        prix_min = valeurs.get("fourchette_prix_min")
+        if prix_min is not None:
+            assert prix_min >= MONTANT_MIN_PRIX, (siret, cpv, prix_min)

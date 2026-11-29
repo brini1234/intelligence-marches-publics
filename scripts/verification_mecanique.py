@@ -24,7 +24,7 @@ VOCABULAIRE_GABARIT = {
         "Titulaire actuel probable dernier marché notifié le échéance estimée "
         "Concurrents concurrent observés observé Aucun dans les données "
         "disponibles Fourchette de prix constatée non disponible indicatif "
-        "aucun montant publié sur cette famille Pondération de l'acheteur "
+        "aucun montant exploitable publié sur cette famille Pondération de l'acheteur "
         "Basé marchés similaires couverture globale Données insuffisantes "
         "Sortant Échéance Historique"
     )

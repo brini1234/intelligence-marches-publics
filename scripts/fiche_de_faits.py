@@ -42,6 +42,13 @@ MAX_CONCURRENTS_AFFICHES = 10
 # publié, la fourchette affichée est la moitié centrale (1er-3e quartile)
 # plutôt que le min/max brut — cf. commentaire dans construire_fiche_de_faits.
 SEUIL_FOURCHETTE_CENTRALE = 5
+# Correctif du 28/11/2026 : un montant sous 1 € n'est jamais un prix. Constaté
+# en gold : 3 montants négatifs (avenant en moins-value publié comme un écart :
+# le silver retient la modification la plus récente, ex. -6 026,64 € au lieu
+# de 230 130 €), 3 189 montants nuls (TED et DECP) et 2 273 montants fictifs
+# (0,1 à 0,2 €). Un vrai briefing affichait « -6 027 € — 88 575 € ». Ils sont
+# écartés de la fourchette, jamais remplacés par une valeur devinée.
+MONTANT_MIN_PRIX = 1.0
 CLES_METADONNEES_PRIX = {"fourchette_prix_nb_marches", "fourchette_prix_methode"}
 
 # Pondération de l'acheteur (ajout du 27/11/2026) : critères d'attribution
@@ -324,9 +331,12 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
     #   3e quartile) ; en dessous, trop peu de points pour des quartiles, le
     #   min/max reste affiché tel quel.
     montants_par_marche = {
-        h["uid"]: h["montant"] for h in resultat["historique"] if h["montant"] is not None
+        h["uid"]: h["montant"] for h in resultat["historique"]
+        if h["montant"] is not None and h["montant"] >= MONTANT_MIN_PRIX
     }
-    montants_par_marche.update(montants_elargis)
+    montants_par_marche.update(
+        {uid: m for uid, m in montants_elargis.items() if m >= MONTANT_MIN_PRIX}
+    )
     montants = sorted(montants_par_marche.values())
     nb_marches_prix = len(montants)
     fourchette_centrale = nb_marches_prix >= SEUIL_FOURCHETTE_CENTRALE
@@ -419,9 +429,9 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
             "cle": "fourchette_prix_min",
             "valeur": prix_min,
             "provenance": (
-                "1er quartile des montants, un par marché distinct de la même famille"
+                "1er quartile des montants >= 1 €, un par marché distinct de la même famille"
                 if fourchette_centrale
-                else "MIN(montant), un par marché distinct de la même famille"
+                else "MIN(montant) parmi les montants >= 1 €, un par marché distinct de la même famille"
             ),
             "couverture": couverture_prix,
         },
@@ -429,16 +439,16 @@ def construire_fiche_de_faits(siret_acheteur: str, code_cpv: str) -> dict:
             "cle": "fourchette_prix_max",
             "valeur": prix_max,
             "provenance": (
-                "3e quartile des montants, un par marché distinct de la même famille"
+                "3e quartile des montants >= 1 €, un par marché distinct de la même famille"
                 if fourchette_centrale
-                else "MAX(montant), un par marché distinct de la même famille"
+                else "MAX(montant) parmi les montants >= 1 €, un par marché distinct de la même famille"
             ),
             "couverture": couverture_prix,
         },
         {
             "cle": "fourchette_prix_nb_marches",
             "valeur": nb_marches_prix,
-            "provenance": "nombre de marchés distincts à montant publié utilisés pour la fourchette",
+            "provenance": "nombre de marchés distincts à montant publié >= 1 € utilisés pour la fourchette",
             "couverture": couverture_prix,
         },
         {

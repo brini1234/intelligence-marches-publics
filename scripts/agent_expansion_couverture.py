@@ -192,7 +192,7 @@ def _montants_acheteurs_comparables(acheteurs_comparables: list[str], code_cpv_e
         SELECT m.uid, m.montant
         FROM marches m
         WHERE m.siret_acheteur = ANY(:acheteurs) AND m.code_cpv LIKE :prefixe
-          AND m.montant IS NOT NULL
+          AND m.montant >= 1  -- un montant sous 1 € n'est jamais un prix (cf. fiche_de_faits.MONTANT_MIN_PRIX)
     """), {"acheteurs": acheteurs_comparables, "prefixe": f"{code_cpv_effectif}%"}).fetchall()
     return {uid: float(montant) for uid, montant in lignes}
 
