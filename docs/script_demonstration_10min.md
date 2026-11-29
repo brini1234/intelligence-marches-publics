@@ -173,13 +173,13 @@ py scripts\harnais_evaluation.py
 
 (~2 s, termine par `Résultat : 11/11 vérifications automatisées réussies` — les 5 pièges du sujet + 6 contrôles structurels.)
 
-**À dire** — les 6 métriques du sujet (section 8), mesurées le 04/11/2026 :
+**À dire** — les 6 métriques du sujet (section 8), mesurées le 29/11/2026 :
 - Taux d'affirmations sourcées : **100 %**, par construction — chaque fait porte sa provenance ;
 - Taux d'hallucination : **0 %**, garanti par la porte qu'on vient de voir ;
 - Précision de résolution d'identité : **92 %** (36/39 cas annotés à la main) — **cible du sujet > 90 % atteinte** ; 100 % hors homonymes stricts ;
 - Précision de détection du sortant : **6/6** sur cas connus ;
 - Couverture : mesurée et affichée par section (89 % sur le cas riche, 0 % sur les pièges) ;
-- Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **75 à 371 ms** selon le cas.
+- Coût : **0,00 €** par briefing (le bloc n'appelle aucun LLM) ; latence médiane **80 à 381 ms** selon le cas.
 - Et **106 tests automatisés** au vert.
 
 ## 9:15 – 10:00 — Limites assumées et conclusion (45 s)
