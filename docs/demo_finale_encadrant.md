@@ -156,6 +156,7 @@ Autres chiffres utiles :
 | Question | Réponse simple |
 |---|---|
 | D'où viennent les concurrents ? | D'une jointure SQL sur le SIREN officiel des entreprises, jamais d'un modèle de langage. |
+| Trois marchés notifiés le même jour (RSM, Grant Thornton, Altermes) : pourquoi Grant Thornton ? | Ce sont des lots attribués le même jour (21/07/2026). Le départage est reproductible : le plus petit SIREN passe en premier (Grant Thornton 632013843, avant RSM 800709891 et Altermes 883701609). C'est un choix arbitraire entre co-titulaires réels, limite documentée dans `scripts\detecter_sortant.py`. La « confiance élevée » porte sur la régularité des renouvellements de la chaîne, pas sur ce départage. Et les trois titulaires apparaissent dans le bloc : Grant Thornton en sortant, RSM et Altermes en concurrents observés. |
 | Pourquoi pas une recherche sémantique (vecteurs) partout ? | « Combien de marchés X a gagnés chez Y » a une réponse exacte en SQL. Les vecteurs servent à un seul endroit : rapprocher des objets de marché quand le code CPV est mal saisi. |
 | Avez-vous choisi les données à la main ? | Non : DECP et TED sont chargés en entier, nettoyés, et le filtre CPV 72 n'est appliqué qu'à la fin (couche gold). |
 | Pourquoi la fourchette est « la moitié centrale » ? | Dans DECP, un montant est souvent le plafond d'un accord-cadre, ou un montant symbolique. Prendre le min et le max serait trompeur. On affiche du 1er au 3e quartile, avec « indicatif ». Les montants sous 1 € sont écartés. |
