@@ -102,13 +102,13 @@ Conseil : ne lis pas mot à mot. Apprends les idées de chaque bloc et les chiff
 > - **92 %** de précision sur la résolution d'identité, pour une cible supérieure à 90 %, et 100 % hors homonymes stricts.
 > - **6 sur 6** pour la détection du sortant sur des cas connus.
 > - Une couverture mesurée et affichée : **89 %** sur le cas riche.
-> - Un coût de **0 euro** par briefing, et une latence de **80 à 381 millisecondes** avec un code CPV ; en texte libre, une dizaine de secondes pour charger le modèle.
+> - Un coût de **0 euro** par briefing, et une latence de **75 à 384 millisecondes** avec un code CPV ; en texte libre, une dizaine de secondes pour charger le modèle.
 >
-> Le tout est vérifié par **106 tests automatisés**.
+> Le tout est vérifié par **110 tests automatisés**, sans aucun échec ; quatre ou cinq sont ignorés quand un service externe ne répond pas.
 
 ## Slide 12 : les limites (9:15)
 
-> Mes limites sont documentées, pas découvertes aujourd'hui. Une source sur six n'est pas connectée : Pappers, pour la santé financière, car l'API est payante. La pondération de l'acheteur n'est publiée que par les avis européens TED : je la chiffre pour **654 acheteurs sur 3 037**, et j'affiche « non disponible » ailleurs plutôt que de deviner. Enfin, quand deux entreprises portent exactement le même nom, le système signale le doute au lieu de choisir.
+> Mes limites sont documentées, pas découvertes aujourd'hui. Une source sur six n'est pas connectée : Pappers, pour la santé financière, car l'API est payante. La pondération de l'acheteur n'est publiée que par les avis européens TED : je la chiffre pour **654 acheteurs sur 3 037**, et j'affiche « non disponible » ailleurs plutôt que de deviner. Quand deux entreprises portent exactement le même nom, le système signale le doute au lieu de choisir. Le périmètre est la France seule : c'est un choix fait dès la première semaine, alors que le titre du sujet parle aussi de l'Union européenne. Enfin, les filiales et la structure de groupe ne sont pas modélisées : deux filiales d'un même groupe apparaissent comme deux concurrents.
 
 ## Slide 13 : conclusion (9:40)
 

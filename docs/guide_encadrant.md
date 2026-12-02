@@ -1,6 +1,6 @@
 # Guide — faire tester le projet à l'encadrant
 
-Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 04/11/2026 sur le PC Windows du projet, puis revérifiées à l'identique le 27/11/2026 (rapport de stage, section 24). Pour une démonstration minutée, voir `docs/archives/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/archives/guide_test_complet.md`.
+Mode d'emploi pour montrer, sur demande, que le projet fonctionne. Toutes les commandes et sorties ci-dessous ont été vérifiées le 02/12/2026 sur le PC Windows du projet (rapport de stage, annexe C, section 30). Pour une démonstration minutée, voir `docs/archives/script_demonstration_10min.md` ; pour un test exhaustif module par module, `docs/archives/guide_test_complet.md`.
 
 ## 1. Avant de commencer (2 minutes)
 
@@ -26,7 +26,7 @@ py scripts\harnais_evaluation.py
 
 Attendu :
 
-- **`106 passed, 4 skipped`** (~45 s). Les 4 `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 2 nécessitent une clé API Anthropic, non configurée.
+- **110 tests : aucun échec, 4 à 5 ignorés quand un service externe (DuckDuckGo, BOAMP, clé Anthropic) ne répond pas** (environ 1 minute ; le 02/12/2026 : `105 passed, 5 skipped`). Les `skipped` ne sont pas des échecs : 2 dépendent d'une vraie réponse de DuckDuckGo (qui répond parfois par un défi anti-robot), 1 d'un échantillon de l'API BOAMP qui ne contient parfois aucun avis CPV 72, 2 nécessitent une clé API Anthropic, non configurée.
 - **`Résultat : 11/11`** (~2 s) : les 5 pièges imposés par le sujet (section 8) et 6 contrôles structurels.
 
 ## 3. « Montre-moi un vrai résultat »
@@ -95,7 +95,7 @@ py scripts\briefing.py --acheteur 00000000000000 --cpv 72220000
 | Cette échéance est déjà passée (ex. Région Île-de-France : 2026-07-15) | C'est une estimation (date de notification + durée). Passée, elle signale un marché renouvelé dont l'attribution n'est pas encore publiée, ou en cours de relance. Le système affiche d'ailleurs une confiance faible. |
 | Pourquoi la fourchette n'est-elle pas un min–max ? | Les DECP publient souvent le plafond d'un accord-cadre, ou un montant symbolique à 1 € : à partir de 5 marchés, la moitié centrale des montants (1er–3e quartile) est plus représentative. Avant ce correctif, un vrai briefing affichait « 1 € — 200 000 000 € ». |
 | D'où viennent les concurrents ? | D'une jointure SQL sur le SIREN officiel (attributions ↔ entreprises), jamais d'un modèle de langage. |
-| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 80 à 381 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
+| Quelle précision ? | Résolution d'identité 92 % (36/39, cible > 90 %) : `py scripts\mesurer_precision_resolution.py`. Sortant 6/6 : `py scripts\mesurer_precision_sortant.py`. Coût 0,00 €, latence médiane 75 à 384 ms : `py scripts\mesurer_cout_latence_briefing.py`. |
 | Le référentiel SIRENE est-il complet ? | 29,8 M unités légales et 43,7 M établissements, contrôle 8/8 : `py scripts\verification_finale_sirene.py`. |
 
 ## 8. Si quelque chose ne marche pas

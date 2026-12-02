@@ -5,7 +5,7 @@ Ce guide explique, étape par étape, comment montrer le projet à ton encadrant
 - **Durée** : 10 minutes de démonstration, puis les questions.
 - **Discours complet à prononcer** : `docs/speech_soutenance.md`.
 - **Slides** : la présentation sur claude.ai (« Soutenance — Intelligence concurrentielle marchés publics »), ou l'aperçu local `docs/slides/soutenance.html`.
-- **Chiffres vérifiés le 29/11/2026** sur la vraie base.
+- **Chiffres vérifiés le 02/12/2026** sur la vraie base.
 
 ---
 
@@ -35,7 +35,7 @@ $env:PYTHONIOENCODING = "utf-8"
 ```powershell
 venv\Scripts\python.exe -m pytest tests/ -q
 ```
-✅ Attendu : `106 passed, 4 skipped`. Les 4 « skipped » ne sont pas des erreurs : 2 dépendent de DuckDuckGo (qui bloque parfois les robots), 2 demandent une clé Anthropic, non configurée.
+✅ Attendu : aucun échec, par exemple `105 passed, 5 skipped` (110 tests). Les 4 à 5 « skipped » ne sont pas des erreurs : 2 dépendent de DuckDuckGo (qui bloque parfois les robots), 1 de l'API BOAMP (son échantillon du jour ne contient parfois aucun avis CPV 72), 2 demandent une clé Anthropic, non configurée.
 
 **1.6 Lancer le harnais d'évaluation (2 secondes) :**
 ```powershell
@@ -140,10 +140,10 @@ venv\Scripts\python.exe scripts\harnais_evaluation.py
 | Précision de résolution d'identité | > 90 % | **92 %** (36/39), 100 % hors homonymes stricts |
 | Précision de détection du sortant | mesurée | **6/6** sur cas connus |
 | Couverture | mesurée | **89 %** sur le cas riche, 0 % sur les pièges |
-| Coût et latence | mesurés | **0,00 €** par briefing, **80 à 381 ms** |
+| Coût et latence | mesurés | **0,00 €** par briefing, **75 à 384 ms** |
 
 Autres chiffres utiles :
-- **106** tests automatisés réussis, harnais **11/11**, contrôles SIRENE **8/8**.
+- **110** tests automatisés : aucun échec, 4 à 5 ignorés quand un service externe (DuckDuckGo, BOAMP, clé Anthropic) ne répond pas ; harnais **11/11**, contrôles SIRENE **8/8**.
 - Données brutes (bronze, France, 3 ans, tous secteurs) : **plus de 2 millions** de marchés DECP distincts (3,6 millions de lignes sur 4 chargements) et **107 839** avis TED distincts (302 785 lignes).
 - Après nettoyage (silver) : **1,2 million** de marchés.
 - Référentiel SIRENE : **73 millions** de lignes (29,8 M entreprises + 43,7 M établissements).
@@ -164,9 +164,11 @@ Autres chiffres utiles :
 | Où sont les 3 agents ? | Expansion pilotée par la couverture (on l'a vue en démo 2), investigation d'identité, enrichissement web. Les requêtes du briefing ne sont pas des agents : leur plan est connu d'avance. |
 | Et les filiales et groupes ? | Non modélisés : aucune donnée fiable de structure de groupe n'est chargée. C'est une limite assumée. Le graphe de co-traitance existe (`scripts\graphe_concurrentiel.py`, requête récursive). |
 | Si internet ou une API tombe ? | Le bloc de décision ne lit que la base locale et le modèle d'embeddings déjà téléchargé : il fonctionne sans réseau. Seuls le chargement des données (pipeline) et l'agent web ont besoin d'internet. |
-| La démo 2 a pris une dizaine de secondes, pas 80 à 381 ms ? | La latence mesurée porte sur le briefing avec un code CPV (`--cpv`). Avec `--objet`, il faut d'abord charger le modèle d'embeddings en mémoire (environ 10 s, une fois par lancement) ; la recherche elle-même reste rapide. |
+| La démo 2 a pris une dizaine de secondes, pas 75 à 384 ms ? | La latence mesurée porte sur le briefing avec un code CPV (`--cpv`). Avec `--objet`, il faut d'abord charger le modèle d'embeddings en mémoire (environ 10 s, une fois par lancement) ; la recherche elle-même reste rapide. |
 | 3,6 millions de lignes DECP, ce sont 3,6 millions de marchés ? | Non : ce sont les lignes brutes de 4 chargements successifs, gardées pour le versionnement (2 047 058 identifiants distincts). Côté TED, 302 785 lignes pour 107 839 avis distincts. Après déduplication (silver) : 1,2 million de marchés. |
 | Et l'ancien format TED, d'avant eForms ? | eForms est obligatoire depuis le 25 octobre 2023. Le premier avis chargé date du 8 septembre 2023 : 4 446 avis sur 107 839 (4 %) sont antérieurs à la bascule, tout le reste est eForms. Le projet passe par l'API Search v3 de TED, qui renvoie les mêmes champs pour les deux formats ; la pondération n'est lue que dans les avis eForms. |
+| Le test « CPV mal saisi » du harnais peut-il échouer ? | Non, et c'est volontaire : il vérifie le mécanisme (retrouver des marchés à CPV différent, chacun avec son score de similarité), pas le fait de trouver un voisin très proche à chaque exécution, qui dépend des données du jour. Le détail affiché indique si un voisin à 0,6 ou plus a été trouvé : oui le 02/12/2026, avec un score de 0,91. Ce choix est écrit dans le script et dans le rapport (annexe C, section 9.1). Le rendre strict (exiger 0,6) le rendrait dépendant des données, comme l'était le test BOAMP. |
+| Pourquoi seulement la France, alors que le sujet parle aussi de l'UE ? | Le sujet laissait le choix en première semaine (« France seule ou France+UE »). J'ai choisi la France pour disposer d'un référentiel d'entreprises complet (SIRENE) ; les titulaires étrangers de marchés français sont quand même détectés. L'extension à l'UE est la première piste du rapport (section 8). |
 | Pourquoi Pappers n'est pas connecté ? | API payante, aucune clé disponible. Construire un connecteur sans pouvoir le tester irait contre le principe du projet. |
 | Le LLM est-il utilisé ? | Le bloc par défaut n'en utilise aucun (0 €). Une verbalisation par Claude Haiku existe en option (`--llm`), toujours contrôlée par la porte, avec retour au texte standard en cas d'échec. |
 
