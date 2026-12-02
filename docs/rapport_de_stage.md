@@ -4,12 +4,13 @@
 |---|---|
 | **Titre** | Intelligence concurrentielle sur les marchés publics (France et Union européenne) |
 | **Nom** | Chaima Brini |
-| **Établissement** | SESAME |
-| **Entreprise d'accueil** | BITS (module satellite de la plateforme Tendsai) |
+| **Établissement** | Université SESAME — École supérieure privée des sciences appliquées et de management |
+| **Formation** | 4e année cycle ingénieur en informatique (ING 4DS) |
+| **Entreprise d'accueil** | BITS Tunisie (module satellite de la plateforme Tendsai) |
 | **Encadrant** | Sami Nasfi |
 | **Dates du stage** | du 20/07/2026 au 11/09/2026 (8 semaines) |
 
-Le travail daté après le 11/09/2026 (annexe C, sections 20 à 30) correspond à : [À COMPLÉTER].
+Les sections 20 à 30 de l'annexe C décrivent le travail de consolidation que j'ai poursuivi après le stage pour préparer la soutenance : migration sur un PC Windows, mise à jour des données, pondération de l'acheteur et vérifications finales.
 
 ---
 
@@ -35,6 +36,13 @@ Le travail daté après le 11/09/2026 (annexe C, sections 20 à 30) correspond �
 Une équipe achats/veille concurrentielle qui répond à un marché public informatique manque aujourd'hui d'un moyen rapide de savoir : qui détient probablement le marché en cours, qui sont les concurrents habituels de cet acheteur sur ce type de prestation, et à quel niveau de prix ces marchés se sont historiquement conclus. Ces informations existent dans les données publiques (DECP, TED, SIRENE) mais sont dispersées, hétérogènes dans leurs identifiants, et jamais consolidées automatiquement.
 
 L'objectif de ce stage est de construire un pipeline qui transforme ces sources publiques en un **bloc de décision court, sourcé et honnête sur ce qu'il ne sait pas** — plutôt qu'un texte qui a l'air complet mais invente ou masque ses trous. Le périmètre retenu est celui des services informatiques (CPV 72xxxxxx) en France, sur une fenêtre de données de 3 ans, avec un référentiel d'entreprises (SIRENE) chargé en totalité, national et tous secteurs, car un titulaire de marché informatique peut être immatriculé sous n'importe quel code NAF.
+
+**Lien avec l'offre de stage.** L'offre signée portait sur le projet TENDSAI : gestion multi-agents, développement d'un orchestrateur, IA et RAG. Mon encadrant l'a précisée par un sujet détaillé, que ce rapport suit. Les deux notions de l'offre s'y retrouvent sous une forme contrainte :
+
+- **L'orchestrateur** coordonne le cœur déterministe et décide quand un agent intervient. Côté briefing, c'est `scripts/briefing.py` (point d'entrée : un acheteur, un objet de marché) avec `scripts/fiche_de_faits.py`, qui enchaîne détection du sortant, concurrents, prix et pondération, et n'appelle l'agent d'expansion que si la couverture est insuffisante. Côté identité, c'est `scripts/resolution_identite.py`, qui n'appelle l'agent d'investigation (niveau 4) puis l'agent d'enrichissement web (niveau 5) qu'après l'échec des niveaux déterministes. Les 3 agents ne sont donc jamais lancés par défaut, seulement quand une règle mesurable le justifie.
+- **Le RAG** est une recherche puis une génération limitée. La recherche est d'abord SQL (marchés, attributions, montants, sur des identifiants officiels), et par embeddings seulement pour rapprocher des objets de marché quand le code CPV est absent ou mal saisi. La génération ne voit que la fiche de faits retrouvée, et la porte de vérification rejette tout nombre, nom ou date qui n'y figure pas (section 6).
+
+Le sujet a volontairement limité les agents et la recherche sémantique. Une question comme « combien de marchés X a gagnés chez Y » a une réponse exacte en SQL : la confier à une recherche par similarité ou à un modèle de langage ajouterait de l'imprécision et un risque d'invention, alors que le produit doit être sourcé à 100 %. Les agents sont réservés aux trois cas où l'espace de recherche est réellement ouvert (couverture insuffisante, identité ambiguë, identité introuvable), parce qu'un comportement déterministe est plus facile à tester, à rejouer et à justifier devant un commercial qui décide GO ou No-Go.
 
 ## 2. Architecture générale
 
