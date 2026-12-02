@@ -10,7 +10,7 @@
 | **Encadrant** | Sami Nasfi |
 | **Dates du stage** | du 20/07/2026 au 11/09/2026 (8 semaines) |
 
-Les sections 20 à 30 de l'annexe C décrivent le travail de consolidation que j'ai poursuivi après le stage pour préparer la soutenance : migration sur un PC Windows, mise à jour des données, pondération de l'acheteur et vérifications finales.
+L'essentiel du sujet (ingestion, résolution d'identité, détection du sortant, les trois agents, porte anti-hallucination et harnais d'évaluation) a été réalisé pendant le stage, du 20/07 au 11/09/2026. Les sections 20 à 30 de l'annexe C décrivent la consolidation faite ensuite pour préparer la soutenance : migration sur un PC Windows, mise à jour des données, ajout de la pondération de l'acheteur, point d'entrée `briefing.py` et rapport détaillé, renforcement de la porte de vérification, démonstration et slides, note d'exploration et vérifications finales.
 
 ---
 
