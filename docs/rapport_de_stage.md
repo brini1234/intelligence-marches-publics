@@ -320,7 +320,7 @@ Tableau S1-S8 repris du sujet (section 6, tableau de déroulement).
 
 | Semaine | Objectif et livrable (sujet, section 6) | État vérifié | Preuve |
 |---|---|---|---|
-| S1 | Cadrage (exploration TED/DECP/BOAMP, schéma unifié, France seule ou France+UE) → note d'exploration et schéma cible | ✅ | `docs/note_exploration.md` : constats par source (datés par semaine de stage), décision « France seule » et schéma cible ; schéma implémenté dans `db/schema.sql` |
+| S1 | Cadrage (exploration TED/DECP/BOAMP, schéma unifié, France seule ou France+UE) → note d'exploration et schéma cible | ✅ | `docs/note_exploration.md` (rédigée a posteriori le 02/12/2026) : constats par source (datés par semaine de stage), décision « France seule » et schéma cible ; schéma implémenté dans `db/schema.sql` |
 | S2 | Ingestion TED/DECP CPV restreint, bronze/silver/gold, déduplication, versionnement → base interrogeable, volumétrie documentée | ✅ | `pytest tests/test_bronze_silver_gold.py` passe (3 tests) ; volumétrie au README |
 | S3 | SIRENE et résolution d'identité, jeu de test annoté → précision de résolution mesurée | ✅ | 92% global / 100% hors homonymie (historique : 87%/97% au 10/08/2026, cf. section 4 et section 15) |
 | S4 | Embeddings d'objets de marché, couche graphe, requêtes récursives → marchés similaires et traversées fonctionnels | ✅ | `pytest tests/test_marches_similaires.py tests/test_graphe_concurrentiel.py` passe ; couverture embeddings 100% (cf. README) |
